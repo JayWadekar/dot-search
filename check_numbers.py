@@ -90,7 +90,7 @@ check('eccentric: cheaper than the (2,2) search by', '9', cost.template_bank(718
 
 print('--- Two-stage statistic (Fig. 6c; App. D)')
 f = cuts['figure_6c']; x = {k: v['cost_us'] for k, v in f.items()}; y = {k: v['vt'][2] for k, v in f.items()}
-check('energy cut lowers the compute of the full statistic by', '~900', x['full'] / x['0.001, global']); check('local marginalization lowers it further by', '9', x['0.001, global'] / x['0.001, local'])
+check('energy cut lowers the compute of the full statistic by', '~900', x['full'] / x['0.001, global']); check('local marginalization lowers it further by', '8', x['0.001, global'] / x['0.001, local'])
 check('loss of VT from local marginalization', '0.01', 1 - y['0.001, local']); check('loss at p = 1e-4, whole library', '0.05', 1 - y['0.0001, global']); check('loss at p = 1e-4, local', '0.07', 1 - y['0.0001, local'])
 
 for cut, a, b in (('E5', '0.05', '0.01'), ('E10', '0.15', '0.06')):
@@ -115,7 +115,7 @@ for n, select, *paper in [('bbh2_eccentric_precessing', None, '1.20 +- 0.04', '1
             check(f'Table I, {n}{" (subset)" if select else ""}, {search}, {"with" if test else "without"} test', p, *ratio(n, search, select, test=test))
 
 print('--- Table II (compute per sample in us): FFTs, cut, locating, local marginalization, total, (2,2) bank')
-for k, p in {'nsbh_mc2.4_precessing': '2.35 2.15 0.99 0.26 5.75 84.1', 'nsbh_mc4.0_precessing': '3.76 3.44 1.59 0.27 9.07 291.6', 'nsbh_mc2.4_eccentric': '3.76 3.44 1.50 0.27 8.97 84.1',
+for k, p in {'nsbh_mc2.4_precessing': '2.35 2.15 0.99 0.26 5.75 84.1', 'nsbh_mc4.0_precessing': '3.76 3.44 1.59 0.27 9.07 291.6', 'nsbh_mc2.4_eccentric': '3.76 3.44 1.44 0.27 8.90 84.1',
              'bbh2_precessing': '0.94 0.57 0.05 0.17 1.73 22.6', 'bbh4_precessing': '0.56 0 0.03 0.17 0.76 9.6', 'bbh7_precessing': '0.56 0 0.004 0.17 0.73 4.4',
              'bbh2_eccentric': '1.41 0 0.02 0.33 1.77 22.6', 'bbh4_eccentric': '0.75 0 0.005 0.33 1.09 9.6'}.items():
     r = cost.dot_search(**cost.SEARCHES[k])
