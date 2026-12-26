@@ -42,9 +42,13 @@ schematics (Figs. 1, 4 and 5) need `pdflatex` with TikZ.
 |---|---|---|
 | `python figures/make_all.py` | all figures, written to `figures/output/` | 1 min |
 | `python check_numbers.py` | recomputes 156 numbers quoted in the paper and compares them with the printed values | 10 s |
+| `python tests/test_quick.py` | checks the installation and the method against stored results of the paper | 2 min on 8 cores |
 | [`notebooks/01_method_walkthrough.ipynb`](notebooks/01_method_walkthrough.ipynb) | the method step by step, for one binary | 1 min |
 | [`notebooks/02_small_search.ipynb`](notebooks/02_small_search.ipynb) | a complete small search from scratch: library, noise, injections, comparison with two template banks | 16 min on 8 cores |
 | [`notebooks/03_results.ipynb`](notebooks/03_results.ipynb) | how the sensitive volumes follow from the stored triggers | 10 s |
+
+**Coding agents:** [`AGENTS.md`](AGENTS.md) has the array conventions, a minimal example, where to change what, and how to check
+a change. It is also a compact reference for people who want to use the code.
 
 ## Figures
 
@@ -81,6 +85,7 @@ dotsearch/            the method; each file starts with the section of the paper
 data/                 inputs of the searches and small processed results (11 MB); see data/README.md
 figures/              one script per figure, and the figures
 notebooks/            start here to learn the method
+tests/                fast checks to run after changing the code
 full_runs/            scripts for the full comparisons, and the collection of data/ from their outputs
 ```
 
