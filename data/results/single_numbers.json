@@ -1,0 +1,11 @@
+{
+ "IAS-HM / (2,2), aligned-spin BBH-7 injections with q < 0.2": [
+  1.1681755096570083,
+  0.12628254797843494
+ ],
+ "dot-search / (2,2), eccentric NSBH, library of 22707 points": [
+  1.8112306817703248,
+  0.1211713936354024
+ ],
+ "median effectualness of the (2,2) bank, NSBH at Mc = 4.0 with in-plane spins set to zero": 0.9531947374343872
+}

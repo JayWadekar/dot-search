@@ -1,0 +1,105 @@
+% Fig. 1: summary of the method.  Plotted data: fig01_data/ (one BBH-2 signal, SVD vectors, filter outputs and library),
+% made by full_runs/as_run/report/fig_summary_data.py and fig_summary_modes.py.
+% Build: python make_all.py, or pdflatex fig01_summary.tex
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage{amsmath,tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\definecolor{lib}{HTML}{0072B2}\definecolor{bank}{HTML}{4A5568}\definecolor{ink}{HTML}{222222}\definecolor{soft}{HTML}{8A8A8A}\definecolor{ext}{HTML}{D55E00}
+\input{fig01_data/thr.tex}
+\newcommand{\sz}{\fontsize{8.5}{10}\selectfont}
+\newcommand{\ttl}{\fontsize{9.5}{11}\selectfont\bfseries}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,text=ink,
+  flow/.style={-{Stealth[length=2.2mm,width=2mm]},line width=1pt},
+  frame/.style={draw=soft!60,line width=0.4pt,rounded corners=2pt},
+  wave/.style={line width=0.35pt,line join=round},
+  lab/.style={font=\sz,align=center,inner sep=0pt}]
+% panels: 0-4.2 | 4.75-7.65 | 8.2-11.3 | 11.85-17.8.  Orange: extrinsic (epsilon); blue: intrinsic library / basis.
+\useasboundingbox (0,-0.62) rectangle (17.8,5.6);
+
+% ---- traditional-search row
+\fill[bank!8,rounded corners=2pt] (0,4.45) rectangle (17.8,5.55);
+\node[lab,anchor=west,align=left] at (0.15,5.0) {{\ttl\color{bank}Traditional searches}\\[1pt]{\fontsize{7.5}{9}\selectfont Only quasi-circular $(2,2)$ mode}};
+\node[lab] at (6.2,5.0) {{\bfseries\color{bank}$\boldsymbol{\sim}$\,30,000 filters}\\[1pt]{\fontsize{8}{9.5}\selectfont one per BBH template $h_j$}};
+\node[lab] at (9.75,5.0) {$\rho_j(t) = \langle h_j | d\rangle$\\[1pt]for every template};
+\node[lab] at (14.82,5.0) {best template: $\displaystyle\max_j\, \pi_j\, e^{|\rho_j(t)|^2/2}$};
+\foreach \x in {4.07,8.05,11.35} \draw[flow,bank] (\x,5.0) -- ++(0.36,0);
+
+% ---- dot-search row
+\node[anchor=base west,inner sep=0pt,font=\ttl] at (0.0,3.72) {{\color{lib}\texttt{dot-search}:} factorize signal};
+\node[anchor=base,inner sep=0pt,font=\ttl] at (6.2,3.72) {1. SVD filters};
+\node[anchor=base,inner sep=0pt,font=\ttl] at (9.75,3.72) {2. Filter and cut};
+\node[anchor=base,inner sep=0pt,font=\ttl] at (14.82,3.72) {3. Marginalize by dot products};
+\foreach \a/\b in {0/4.2,4.75/7.65,8.2/11.3,11.85/17.8} \draw[frame] (\a,0.35) rectangle (\b,3.5);
+\foreach \x in {4.25,7.7,11.35} \draw[flow,lib] (\x,1.9) -- ++(0.44,0);
+
+% factorization: t in [-1.35, 0.08]
+\begin{scope}[shift={(3.98,3.05)},x=1.9cm,y=0.32cm]\draw[wave,ink] plot file {fig01_data/mode_sum.dat};\end{scope}
+\node[lab,anchor=west] at (0.12,3.05) {signal $s$};
+\foreach \k/\y/\p in {22/2.35/{=},21/1.75/{+},33/1.15/{+}}{
+  \begin{scope}[shift={(3.98,\y)},x=1.9cm,y=0.28cm]\draw[wave,lib] plot file {fig01_data/mode_\k.dat};\end{scope}
+  \node[lab,anchor=west] at (0.1,\y) {$\p$};
+  \node[draw=ext,fill=ext!15,line width=0.5pt,inner sep=1.6pt,font=\sz,anchor=west] at (0.4,\y) {$\kappa_{\k}$};
+  \node[lab] at (1.2,\y) {$\times$};}
+\node[lab,anchor=west] at (0.1,0.65) {$+\ \cdots$};
+\node[lab,anchor=north] at (2.1,0.2) {$s = \sum {\color{ext}\kappa_{\ell m}(\varepsilon)}\, {\color{lib}M_{\ell m}(\theta)}$\\[1pt]{\color{ext}$\varepsilon$: extrinsic}, {\color{lib}$\theta$: intrinsic}};
+
+% basis: t in [-0.5, 0.15]
+\foreach \k/\y in {1/3.0,2/2.35,3/1.7,100/0.75}{
+  \begin{scope}[shift={(7.1,\y)},x=3.2cm,y=0.29cm]\draw[wave,lib] plot file {fig01_data/basis_\k.dat};\end{scope}
+  \node[lab,anchor=west] at (4.83,\y) {$b_{\k}$};}
+\node[lab] at (6.2,1.27) {$\vdots$};
+\node[lab,anchor=north] at (6.2,0.2) {{\bfseries\color{lib}$\boldsymbol{\mathcal{O}(1000)}$ filters} $b_k$\\[1pt]represent all modes};
+
+% filter outputs |z_k(t)| and their energy: t in [-1, 0.34]
+\foreach \k/\y in {1/2.9,2/2.4,100/1.55}{
+  \begin{scope}[shift={(10.76,\y)},x=1.45cm,y=0.1cm]\draw[wave,lib] plot file {fig01_data/z_\k.dat};\end{scope}
+  \node[lab,anchor=west] at (8.28,\y+0.14) {$|z_{\k}|$};}
+\node[lab] at (8.52,2.16) {$\vdots$};
+\begin{scope}[shift={(10.76,0.44)},x=1.45cm,y=0.0098cm]
+  \draw[wave,ink] plot file {fig01_data/cut.dat};
+  \draw[soft,dashed,line width=0.7pt] (-1.03,\CutThr) -- (0.33,\CutThr);
+\end{scope}
+\node[lab,anchor=west] at (8.28,0.62) {energy};
+\node[lab,anchor=south west,text=soft!80!black] at (9.3,0.84) {threshold};
+\node[lab,anchor=north] at (9.75,0.2) {$z_k(t) = \langle b_k | d\rangle$\\[1pt]{\bfseries\color{lib}0.1\%} of noise times pass};
+
+% library: chirp mass vs effective spin
+\begin{scope}
+  \clip (11.85,0.35) rectangle (14.0,3.5);
+  \begin{scope}[shift={(11.42,2.2)},x=0.052cm,y=0.85cm]
+    \draw[soft!70,mark size=0.25pt] plot[only marks,mark=*,mark options={draw=none,fill=soft!70}] file {fig01_data/lib_all.dat};
+    \draw[lib] plot[only marks,mark=*,mark size=0.6pt,mark options={fill=lib,line width=0.1pt}] file {fig01_data/lib_near.dat};
+    \draw plot[only marks,mark=*,mark size=1.7pt,mark options={draw=white,line width=0.5pt,fill=ink}] file {fig01_data/lib_star.dat};
+  \end{scope}
+\end{scope}
+\node[lab,anchor=south,font=\fontsize{7.5}{9}\selectfont] at (12.85,3.2) {best match $\theta_\star$};
+\draw[ink,line width=0.4pt] (12.7,3.18) -- (12.41,2.36);
+\node[lab,anchor=north,font=\fontsize{7.5}{9}\selectfont] at (12.9,1.12) {library points $\theta$\\[1pt](masses, spins)};
+
+% extrinsic x modes x z for one library point = its SNR at every orientation
+\newcommand{\dm}{\fontsize{7}{8}\selectfont\color{soft!80!black}}
+\begin{scope}[shift={(14.4,2.6)}]
+  \fill[ext!20] (0,-0.45) rectangle (0.48,0.45); \foreach \i in {1,...,7} \draw[ext!60,line width=0.25pt] (\i*0.06,-0.45) -- ++(0,0.9);
+  \draw[ext,line width=0.6pt] (0,-0.45) rectangle (0.48,0.45);
+  \fill[lib!20] (0.98,-0.24) rectangle (2.0,0.24); \foreach \i in {1,...,7} \draw[lib!60,line width=0.25pt] (0.98,-0.24+\i*0.06) -- ++(1.02,0);
+  \draw[lib,line width=0.6pt] (0.98,-0.24) rectangle (2.0,0.24);
+  \draw[ink,fill=soft!25,line width=0.6pt] (2.28,-0.4) rectangle (2.41,0.4);
+  \draw[ext,fill=ext!20,line width=0.6pt] (2.86,-0.45) rectangle (2.96,0.45);
+  \node[lab] at (0.64,0) {$\times$}; \node[lab] at (2.14,0) {$\times$}; \node[lab] at (2.63,0) {$=$};
+  \node[lab,anchor=base,text=ext,font=\fontsize{7.5}{9}\selectfont] at (0.2,0.56) {extrinsic};
+  \node[lab,anchor=base,text=lib,font=\fontsize{7.5}{9}\selectfont] at (1.49,0.56) {eff.\ modes};
+  \node[lab,anchor=base] at (2.345,0.56) {$z$};
+  \node[lab,anchor=base] at (2.95,0.56) {$\rho_\varepsilon$};
+  \node[lab,anchor=north] at (0.24,-0.5) {\dm 8};
+  \node[lab,anchor=east] at (0.95,0) {\dm 8};
+  \node[lab,anchor=north] at (1.49,-0.29) {\dm 100};
+  \node[lab,anchor=east] at (-0.05,0) {\dm 256};
+\end{scope}
+\draw[flow,line width=0.7pt] (17.31,2.1) -- (17.31,1.68);
+\node[lab] at (15.95,1.2) {$\displaystyle 2\ln\! \sum_{{\color{lib}\theta\,\approx\,\theta_\star}} \sum_{{\color{ext}\varepsilon}} \pi\, e^{g(|\rho_\varepsilon|)}$};
+\node[lab] at (15.95,0.55) {marginalized statistic};
+\node[lab,anchor=north] (nn) at (14.82,0.24) {\begin{tabular}[t]{@{}c@{\,\,$\times$\,\,}c@{}}{\bfseries\color{lib}64 nearest points $\theta$} & {\bfseries\color{ext}256 orientations $\varepsilon$}\\[1pt]
+  \multicolumn{1}{@{}c@{}}{{\fontsize{7.5}{9}\selectfont (instead of all 4989)}\sz\phantom{\,\,$\times$\,\,}} & \multicolumn{1}{c}{}\end{tabular}};
+\end{tikzpicture}
+\end{document}

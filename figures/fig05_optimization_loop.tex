@@ -1,0 +1,26 @@
+% Fig. 5: optimization loop of the SVD basis, the library and the detection statistic.
+% Build: python make_all.py, or pdflatex fig05_optimization_loop.tex
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage{amsmath,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{lib}{HTML}{0072B2}\definecolor{ext}{HTML}{D55E00}\definecolor{stat}{HTML}{007A5A}\definecolor{ink}{HTML}{222222}\definecolor{soft}{HTML}{8A8A8A}
+\newcommand{\sz}{\fontsize{8}{9.6}\selectfont}
+\newcommand{\ttl}{\fontsize{9}{11}\selectfont\bfseries}
+\newcommand{\B}[1]{{\color{lib}#1}}\newcommand{\T}[1]{{\color{stat}#1}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,text=ink,
+  box/.style={draw=#1,fill=#1!7,line width=0.7pt,rounded corners=2pt,align=center,font=\sz,inner sep=4pt},
+  flow/.style={-{Stealth[length=2.2mm,width=2mm]},line width=1pt,ink!75}]
+\useasboundingbox (0,-0.35) rectangle (8.6,6.1);
+\node[box=soft,minimum width=8.5cm] (s) at (4.3,5.75) {\textbf{Start:} \B{initial SVD basis}, \T{full marginalization at all times}};
+\node[box=ink,anchor=west,minimum width=3.95cm,minimum height=2.1cm] (p) at (0.05,3.8) {{\ttl 1. Propose}\\[2pt]\B{number of SVD vectors,}\\\B{rank, library points $\theta$}\\[2pt]\T{which times to keep,}\\\T{which $\theta$ to sum over}};
+\node[box=ink,anchor=east,minimum width=3.95cm,minimum height=2.1cm] (e) at (8.55,3.8) {{\ttl 2. Evaluate}\\[2pt]\B{effectualness on}\\\B{simulated signals}\\[2pt]\T{VT at fixed false-alarm}\\\T{rate, and compute}};
+\node[box=ink,minimum width=8.5cm] (a) at (4.3,1.7) {{\ttl 3. Adjust}\\[2pt]keep if \B{effectualness} or \T{VT} improves, or if cheaper;\\otherwise find which signals are lost};
+\draw[flow] (p) -- (e);
+\draw[flow] (e.south) -- (e.south |- a.north);
+\draw[flow] (p.south |- a.north) -- (p.south);
+\draw[flow,soft] (p.north |- s.south) -- (p.north);
+\node[box=soft,minimum width=8.5cm] (d) at (4.3,0.15) {\textbf{Result:} \B{compact SVD basis and library},\\\T{SVD energy cut $+$ local marginalization}};
+\draw[flow,soft] (a.south) -- (d.north);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,12 @@
+name: dot-search
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - numpy=2.2
+  - scipy=1.16
+  - numba=0.61
+  - matplotlib=3.10
+  - python-lal=7.7
+  - python-lalsimulation=6.2
+  - threadpoolctl
+  - jupyterlab

@@ -1,0 +1,91 @@
+% Fig. 4: linear algebra of dot-search.  Block sizes are schematic; numbers in brackets are for precessing signals in BBH-2.
+% Build: python make_all.py, or pdflatex fig04_matrix_operations.tex
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage{amsmath,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{lib}{HTML}{0072B2}\definecolor{ext}{HTML}{D55E00}\definecolor{svd}{HTML}{8E4585}\definecolor{ink}{HTML}{222222}\definecolor{soft}{HTML}{8A8A8A}
+\newcommand{\sz}{\fontsize{8.5}{10}\selectfont}
+\newcommand{\ttl}{\fontsize{9.5}{11}\selectfont\bfseries}
+\newcommand{\NS}{N_\mathrm{SVD}}
+\begin{document}
+% \mat{x left}{y centre}{width}{height}{colour}{symbol}{row label}{column label}
+\newcommand{\mat}[8]{\draw[draw=#5,fill=#5!16,line width=0.6pt] (#1,#2-#4/2) rectangle ++(#3,#4);
+  \node[lab] at (#1+#3/2,#2) {#6};
+  \node[dim,anchor=south] at (#1+#3/2,#2+#4/2+0.05) {#8};
+  \node[dim,anchor=south,rotate=90] at (#1-0.04,#2) {#7};}
+\begin{tikzpicture}[x=1cm,y=1cm,text=ink,
+  flow/.style={-{Stealth[length=2.2mm,width=2mm]},line width=1pt,ink},
+  frame/.style={draw=soft!60,line width=0.4pt,rounded corners=2pt},
+  lab/.style={font=\sz,align=center,inner sep=0pt},
+  dim/.style={font=\fontsize{7.5}{8.5}\selectfont,text=soft!80!black,inner sep=0pt}]
+\useasboundingbox (0,-1.02) rectangle (17.8,8.75);
+% ================= offline
+\node[anchor=base west,inner sep=0pt,font=\ttl] at (0,8.4) {Prepared once};
+\draw[frame] (0,4.6) rectangle (5.3,8.2);
+\draw[frame] (5.6,4.6) rectangle (12.2,8.2);
+\draw[frame] (12.5,4.6) rectangle (17.8,8.2);
+
+\node[lab] at (2.65,7.9) {\textbf{(a) SVD basis}};
+\mat{0.45}{6.45}{1.35}{1.5}{soft}{$S$}{training signals}{frequency}
+\node[lab] at (2.3,6.45) {$\simeq\, U\Sigma$};
+\mat{3.2}{6.45}{1.5}{0.8}{svd}{$B$}{$\NS$}{frequency}
+\node[lab] at (2.65,5.07) {$\NS$ [100] SVD filters:\\[2pt]the rows of $B$};
+
+\node[lab] at (8.9,7.9) {\textbf{(b) Library point:} $s(\theta,\varepsilon) = \kappa(\varepsilon)\, M_\theta$};
+\mat{6.05}{6.45}{1.5}{1.7}{lib}{$M_\theta$}{42 modes $(\ell,m)$}{frequency}
+\node[lab] at (7.8,6.45) {$\simeq$};
+\mat{8.35}{6.45}{0.5}{1.7}{lib}{$W_\theta$}{42}{$r$}
+\mat{9.2}{6.45}{1.0}{0.5}{lib}{$Q_\theta$}{$r$}{$\NS$}
+\mat{10.6}{6.45}{1.3}{0.8}{svd}{$B$}{}{frequency}
+\node[lab] at (8.9,5.07) {$N_\theta$ [4989] intrinsic points (masses, spins),\\[2pt]each with $r$ [8] effective harmonics};
+
+\node[lab] at (15.15,7.9) {\textbf{(c) Extrinsic coefficients} $\kappa(\varepsilon)$};
+\mat{12.95}{6.45}{0.9}{0.7}{ext}{$v_\theta$}{$N_\varepsilon$}{$r$}
+\node[lab] at (14.15,6.45) {$=$};
+\mat{14.75}{6.45}{1.7}{0.7}{ext}{$\kappa$}{$N_\varepsilon$}{42}
+\mat{16.9}{6.45}{0.5}{1.7}{lib}{$W_\theta$}{42}{$r$}
+\node[lab] at (15.15,5.07) {$N_\varepsilon$ [256] extrinsic draws (orientation,\\[2pt]sky location), same for all $\theta$};
+
+% ================= online
+\node[anchor=base west,inner sep=0pt,font=\ttl] at (0,4.17) {Applied to the data};
+\draw[frame] (0,0) rectangle (3.9,4.0);
+\draw[frame] (4.5,0) rectangle (7.9,4.0);
+\draw[frame] (8.5,0) rectangle (12.4,4.0);
+\draw[frame] (13.0,0) rectangle (17.8,4.0);
+\foreach \x in {3.97,7.97,12.47} \draw[flow] (\x,2.2) -- ++(0.46,0);
+
+\node[lab] at (1.95,3.7) {\textbf{(d) Filter}};
+\mat{0.4}{2.2}{0.35}{1.0}{svd}{$z$}{$\NS$}{}
+\node[lab] at (1.02,2.2) {$=$};
+\mat{1.6}{2.2}{1.4}{1.0}{svd}{$\overline{B}$}{$\NS$}{frequency}
+\mat{3.3}{2.2}{0.35}{1.4}{soft}{$d$}{}{data}
+\node[lab] at (1.95,1.0) {$z$: filter outputs,\\[2pt]at every time};
+\node[lab] at (1.95,0.35) {cost: $\NS$ FFTs};
+
+\node[lab] at (6.2,3.7) {\textbf{(e) Cut and locate}};
+\node[lab] at (6.2,2.95) {energy $\max_c \lVert P_c z\rVert^2$\\[1pt]above threshold};
+\draw[flow,line width=0.7pt] (6.2,2.5) -- (6.2,2.15);
+\node[lab] at (6.2,1.5) {best-matching point\\[2pt]$\theta_\star = \arg\max_\theta |u_\theta^\dagger z|^2$\\[2pt]and its $m$ nearest points};
+\node[lab] at (6.2,0.35) {cost: cut $+\ p\,N_\theta \NS$};
+
+\node[lab] at (10.45,3.7) {\textbf{(f) Project on points}};
+\mat{8.95}{2.2}{0.35}{0.5}{lib}{$y_\theta$}{$r$}{}
+\node[lab] at (9.6,2.2) {$=$};
+\mat{10.15}{2.2}{1.3}{0.5}{lib}{$\overline{Q_\theta}$}{$r$}{$\NS$}
+\mat{11.75}{2.2}{0.35}{1.0}{svd}{$z$}{}{}
+\node[lab] at (10.45,1.0) {$y_\theta$: outputs at point $\theta$,\\[2pt]for the $m$ [64] nearest points};
+\node[lab] at (10.45,0.35) {cost: $p\,m\,r\NS$};
+
+\node[lab] at (15.4,3.7) {\textbf{(g) All orientations at once}};
+\mat{13.45}{2.2}{0.35}{1.4}{ext}{$\rho_\theta$}{$N_\varepsilon$}{}
+\node[lab] at (14.1,2.2) {$=$};
+\mat{14.75}{2.2}{0.9}{1.4}{ext}{$\overline{\hat v_\theta}$}{$N_\varepsilon$}{$r$}
+\mat{15.95}{2.2}{0.35}{0.5}{lib}{$y_\theta$}{}{}
+\draw[flow,line width=0.7pt] (16.42,2.2) -- (16.72,2.2);
+\node[lab] at (17.25,2.2) {$\displaystyle\sum_{\theta,\varepsilon}$};
+\node[lab] at (15.4,1.0) {$\rho_\theta$: SNRs at all $N_\varepsilon$ orientations\\[2pt]$2\ln \sum_{\theta,\varepsilon} \pi_{\theta\varepsilon}\, e^{g(|\rho_{\theta\varepsilon}|)}$};
+\node[lab] at (15.4,0.35) {cost: $p\,m\,r N_\varepsilon$};
+% ================= notation
+\node[anchor=north west,inner sep=0pt,align=left,font=\sz] at (0,-0.25) {$\theta$: intrinsic parameters (masses, spins, eccentricity)\quad $\varepsilon$: extrinsic parameters (orientation, sky location)\\[2pt]$r$: effective number of harmonics\quad $m$: library points marginalized over\quad $p$ [$10^{-3}$]: fraction of samples that pass the cut};
+\end{tikzpicture}
+\end{document}

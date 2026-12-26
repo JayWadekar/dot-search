@@ -1,0 +1,15 @@
+# Precessing library over the whole of BBH-0 (App. E), in 12 patches of detector-frame chirp mass [Msun].
+# low: patch of the lowest-mass sub-bank; eff_1pct: rho_opt^3-weighted 1% effectualness on test signals
+mc_min,mc_max,low,n_svd,n_points,eff_1pct
+2.63,2.99,1,275,20043,0.951
+2.99,3.35,1,225,19856,0.952
+3.35,3.71,1,200,29328,0.948
+3.71,4.07,1,175,12442,0.942
+4.07,4.43,1,150,18021,0.952
+4.43,4.79,1,150,7790,0.933
+4.79,5.15,1,150,6308,0.929
+5.15,5.512,1,150,5160,0.916
+5.512,7.152,0,200,35029,0.946
+7.152,9.033,0,125,15531,0.946
+9.033,11.66,0,100,4218,0.940
+11.66,22.01,0,100,2241,0.933
