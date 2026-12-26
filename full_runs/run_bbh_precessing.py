@@ -1,4 +1,4 @@
-"""Full comparison for precessing BBH signals in one region, with the settings of the paper (Figs. 2b, 7 and 8).
+"""Full comparison for precessing BBH signals in one region, with the settings of the paper (Figs. 2b and 7, Table I).
 
   python run_bbh_precessing.py REGION library              basis and library
   python run_bbh_precessing.py REGION noise START COUNT    noise segments (128 s each; the paper uses 0-95)

@@ -1,4 +1,4 @@
-"""Fig. 2 and Figs. 7-9: sensitivity against compute for the BBH searches.
+"""Figs. 2 and 7: sensitivity against compute for the BBH searches.
 
 Top: effectualness (1% quantile, weighted by rho_opt^3).  Bottom: VT relative to the (2,2)-only search, with the
 signal-consistency test.  Filled circle: dot-search; light circle: energy cut, then marginalization over the whole library;
@@ -73,17 +73,16 @@ def figure_2():
     save(fig, 'fig02_bbh')
 
 
-def other_region(name, out):
+def figure_7():
+    name = 'bbh7_precessing'
     fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 4.3), sharex=True, gridspec_kw={'height_ratios': [1.45, 1], 'hspace': 0.08}); c, v = draw(a, b, name)
-    low = name == 'bbh7_precessing'                                 # label below the point, where there is more space
-    note(b, CUT_LOCAL, c['dotsearch'], v['dotsearch'][0] - (v['dotsearch'][1] if low else 0), 0 if low else 7, -3 if low else 0, 'center' if low else 'left', 'top' if low else 'center')
+    note(b, CUT_LOCAL, c['dotsearch'], v['dotsearch'][0] - v['dotsearch'][1], 0, -3, 'center', 'top')
     note(b, NO_CUT, c['full'], v['full'][0], -7, 0, ha='right'); y = [r - e for r, e in v.values()], [r + e for r, e in v.values()]
     b.set_ylim(min(0.9, min(y[0]) - 0.03), max(1.1, max(y[1]) + 0.08)); a.set_xlim(c['dotsearch'] / 8, c['full'] * 3)
     a.set_ylabel(f'1{PERCENT} effectualness'); b.set_ylabel(VT_LABEL); day_axis(b).set_xlabel(CPU_LABEL); fig.align_ylabels([a, b])
-    a.legend(loc='lower center', bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=False, handletextpad=0.3, columnspacing=1.2, borderaxespad=0); save(fig, out)
+    a.legend(loc='lower center', bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=False, handletextpad=0.3, columnspacing=1.2, borderaxespad=0); save(fig, 'fig07_precessing_bbh7')
 
 
 if __name__ == '__main__':
     figure_2()
-    for name, out in [('bbh4_precessing', 'fig07_precessing_bbh4'), ('bbh7_precessing', 'fig08_precessing_bbh7'), ('bbh4_eccentric', 'fig09_eccentric_bbh4')]:
-        other_region(name, out)
+    figure_7()

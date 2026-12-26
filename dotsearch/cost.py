@@ -1,4 +1,4 @@
-"""Compute model of the searches (App. E and F; Tables II and III).
+"""Compute model of the searches (App. G; Tables II and III).
 
 Costs are microseconds per output sample of one detector, on one core.  They are modelled from the measured time of each
 elementary operation, not measured end to end.
@@ -17,7 +17,7 @@ def product(n_svd):
 
 
 def dot_search(n_svd, r, n_library, cut_products=0, p=1e-3, m=64, n_epsilon=256, n_locate=None):
-    """Two-stage statistic, Eq. (9), split as in Table II.
+    """Two-stage statistic, Eq. (7), split as in Table II.
 
     cut_products: products of length N_SVD per sample in the energy cut (16 subspaces x 5 dimensions = 80; the E_5 cut
                   needs none); p: fraction of samples that pass; n_locate: products needed to find theta_star
@@ -44,7 +44,7 @@ def template_bank(n_filters):
 
 
 # Searches of the paper (Table II).  n_bank: (2,2) templates; ias_hm: whether we compare with IAS-HM.
-# n_locate: two-level search for theta_star (App. D): 250 cells x 32 dimensions, then the points of the 32 best cells.
+# n_locate: two-level search for theta_star (App. E): 250 cells x 32 dimensions, then the points of the 32 best cells.
 _NSBH = dict(cut_products=120, p=3e-3, m=32)              # 24 subspaces x 5 dimensions
 SEARCHES = {
     'nsbh_mc2.4_precessing': dict(n_svd=250, r=8, n_library=16375, **_NSBH),
@@ -66,7 +66,7 @@ def n_bank(search):
     return N_BANK.get(search) or N_BANK[search.split('_')[0]]
 
 
-# ----------------------------------------------------------------------------------------------- full search range (App. F)
+# ----------------------------------------------------------------------------------------------- full search range (App. G 2)
 def _patches(n_svd, cut_products, p, m):
     """FFTs, cut and local marginalization, paid once per patch; n_svd: basis size of each patch."""
     return sum(dot_search(k, 8, 0, cut_products, p, m)['total'] for k in np.atleast_1d(n_svd))

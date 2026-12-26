@@ -39,7 +39,7 @@ for ib, f in [(2, 'ecc_BBH2_E_K150_r8_KT150'), (4, 'ecc_BBH4_E_K80_r10_KT80')]:
 # eccentric and precessing: match the rows of the two sets of files by the source parameters
 ref = [np.load(RUNS / f'ecc/cache/sig_BBH_2_test_TP_pop_e0.4_f10_g0.1_n2000_s{s}.npz') for s in (23, 24)]
 rows = np.concatenate([z['rows'] for z in ref]); w = np.concatenate([z['sigma'] for z in ref]).astype(float) ** 3
-w[2556] = 0                                 # waveform with an artifact in its subdominant harmonics (App. D)
+w[2556] = 0                                 # waveform with an artifact in its subdominant harmonics (App. E)
 
 
 def mapped(kind, key):

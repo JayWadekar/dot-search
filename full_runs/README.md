@@ -2,7 +2,7 @@
 
 Nothing here is needed to make the figures; the outputs are already in `data/`.
 
-## Precessing BBH signals (Figs. 2b, 7 and 8)
+## Precessing BBH signals (Figs. 2b and 7, Table I)
 
 `run_bbh_precessing.py` repeats the comparison with the settings of the paper, using only this repository:
 

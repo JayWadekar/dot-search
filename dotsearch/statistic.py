@@ -12,7 +12,7 @@ RHO_GRID = np.linspace(0, 40, 8001)
 
 
 def amplitude_phase_marginalization():
-    """Table of g(|rho|), Eq. (6): the likelihood ratio marginalized over the amplitude A and the overall phase."""
+    """Table of g(|rho|), Eq. (5): the likelihood ratio marginalized over the amplitude A and the overall phase."""
     A = np.linspace(A_MIN, 60, 4000); x = np.outer(RHO_GRID, A)
     integrand = np.log(3 * A_MIN ** 3) - 4 * np.log(A) - A ** 2 / 2 + np.log(i0e(x)) + x
     return (logsumexp(integrand, axis=1) + np.log(A[1] - A[0])).astype(np.float32)
@@ -20,7 +20,7 @@ def amplitude_phase_marginalization():
 
 @numba.njit(parallel=True, fastmath=True, cache=True)
 def _log_likelihood(Y, templates, log_prior, points, g, inv_step, out):
-    """L_theta(t) of Eq. (7) for the library points `points[t]`.
+    """L_theta(t) of Eq. (6) for the library points `points[t]`.
 
     Y (time, point, r): y_theta = conj(Q_theta) z.  templates (J, r, n_eps): conj(v)/|v|.  log_prior (J, n_eps): ln pi.
     One product of length r gives the SNR rho at each orientation.  The sum over orientations keeps a running maximum, so
@@ -101,7 +101,7 @@ class DotSearch:
 
 # ------------------------------------------------------------------------------------------------- subspaces of the cut
 def k_subspaces(V, n_clusters=16, dim=5, n_iter=15, seed=0):
-    """Cluster unit vectors V around `n_clusters` subspaces of dimension `dim` (App. E): alternate between fitting each
+    """Cluster unit vectors V around `n_clusters` subspaces of dimension `dim` (App. D): alternate between fitting each
     cluster's subspace (its leading right singular vectors) and assigning each vector to the subspace that captures most
     of it."""
     rng = np.random.default_rng(seed); label = rng.integers(0, n_clusters, len(V))

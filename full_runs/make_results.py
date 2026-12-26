@@ -9,11 +9,9 @@ import numpy as np
 RUNS = Path(os.environ['DOTSEARCH_RUNS']); OUT = Path(__file__).resolve().parents[1] / 'data' / 'results'; OUT.mkdir(parents=True, exist_ok=True)
 load = lambda f: json.load(open(RUNS / f))
 
-# settings of the energy cut: Table I (aligned spins, BBH-7) and Fig. 6(c) (precessing, BBH-2); VT relative to the full
+# settings of the energy cut: App. D (aligned spins, BBH-7) and Fig. 6(c) (precessing, BBH-2); VT relative to the full
 # statistic at false-alarm rates 1e-2, 3e-3 and 1e-3 per second, without the signal-consistency test
-names = {'table_1': ('p3_A_pop', {'E5, 1e-2, full': 'E k=5 p=0.01 -> FULL', 'theta_star search, 1e-3, full': 'DIR p=0.001 -> FULL',
-                                  'E5, 3e-3, local': 'E k=5 p=0.003 -> DIR -> LOCAL m=64', 'E5, 1e-3, local': 'E k=5 p=0.001 -> DIR -> LOCAL m=64',
-                                  'E5, 1e-4, local': 'E k=5 p=0.0001 -> DIR -> LOCAL m=64', 'E10, 1e-3, local': 'E k=10 p=0.001 -> DIR -> LOCAL m=64'}),
+names = {'aligned_bbh7': ('p3_A_pop', {f'E{k}, 1e-3, local': f'E k={k} p=0.001 -> DIR -> LOCAL m=64' for k in (5, 10)}),
          'figure_6c': ('p3_BBH2_P_pop', {'full': 'FULL MLR (no gate)', **{f'{p}, {b}': f'SUB16x5 p={p} -> ' + ('FULL' if b == 'global' else 'DIR -> LOCAL m=64')
                                                                            for p in ('0.01', '0.003', '0.001', '0.0001') for b in ('global', 'local')}})}
 out = {}

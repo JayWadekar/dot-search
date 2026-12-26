@@ -1,4 +1,4 @@
-"""Sensitive volume-time (VT) of a search at a fixed false-alarm rate (Sec. IV A and App. D of the paper).
+"""Sensitive volume-time (VT) of a search at a fixed false-alarm rate (Sec. IV A and App. E of the paper).
 
 Every comparison in the paper is made in the same way:
 

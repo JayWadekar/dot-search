@@ -25,7 +25,7 @@ def cat(pattern, keys, order='idx'):
 
 
 def penalty(z2, chi2r):
-    """Decrease of the squared SNR of the best-fitting template under the chi^2 reweighting (App. D)."""
+    """Decrease of the squared SNR of the best-fitting template under the chi^2 reweighting (App. E)."""
     g = np.where(chi2r <= 1, 1.0, ((1 + chi2r ** 3) / 2) ** (-1 / 6))
     return np.nan_to_num(np.nanmax(z2, 1) - np.nanmax(z2 * g ** 2, 1))
 
@@ -108,7 +108,7 @@ def bbh_eccentric_precessing():
     d = RUNS / 'ecc/results/t15_chi2_emin51k_ac'; T = np.load(d / 'trig.npz'); E = Events()
     for k in ('lib_gated', 'b22p', 'iashm'):
         E.add(NAMES[k], *chi2_scheme(T, d, k))
-    w = T['sigma'] ** 3 * T['wimp'] * (T['idx'] != 2562)       # one injection with a waveform artifact (App. D)
+    w = T['sigma'] ** 3 * T['wimp'] * (T['idx'] != 2562)       # one injection with a waveform artifact (App. E)
     E.save('bbh2_eccentric_precessing.npz', int(T['nseg']), w, e10=T['e'])
 
 

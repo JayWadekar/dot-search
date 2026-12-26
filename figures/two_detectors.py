@@ -1,4 +1,4 @@
-"""Fig. 10: idealized search with two detectors (App. H), precessing signals in BBH-2, without the signal-consistency test.
+"""Fig. 8: idealized search with two detectors (App. H), precessing signals in BBH-2, without the signal-consistency test.
 
 The coherent statistic, Eq. (H1), is evaluated only for candidates whose sum of the two single-detector dot-search
 statistics exceeds a cut; raising the cut lowers the compute.
@@ -35,4 +35,4 @@ if __name__ == '__main__':
     ax.set_xticks([3, 10, 30], ['3', '10', '30']); ax.spines[['top', 'right']].set_visible(False); ax.set_title('Two detectors, precessing + higher harmonics, BBH-2', fontsize=8.5, pad=4)
     for r in (coherent[0], total):
         print('cost %.2f us, VT ratio %.3f +- %.3f' % r)
-    save(fig, 'fig10_two_detectors')
+    save(fig, 'fig08_two_detectors')

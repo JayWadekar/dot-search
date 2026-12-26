@@ -63,7 +63,7 @@ def mode_coefficients(theta, B, region, n_orientations=48, n_cores=8):
 
 
 def compress(M, r):
-    """Truncate the mode vectors of each point to rank r: M_theta ~= W_theta Q_theta, Eq. (4).
+    """Truncate the mode vectors of each point to rank r: M_theta ~= W_theta Q_theta, Eq. (3).
 
     Q: (n, r, N_SVD) with orthonormal rows, ordered by the power they carry; W: (n, 42, r).
     """

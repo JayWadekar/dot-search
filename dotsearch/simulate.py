@@ -1,4 +1,4 @@
-"""Simulated noise and injections, matched filtering, and the signal-consistency test (Sec. IV A and App. D)."""
+"""Simulated noise and injections, matched filtering, and the signal-consistency test (Sec. IV A and App. E)."""
 import numpy as np
 import scipy.fft as sfft
 from . import waveforms as wf
@@ -55,7 +55,7 @@ def shift(d, t):
 
 
 def chi2_penalty(x, templates, n_bins=16):
-    """Signal-consistency test (App. D): decrease of the squared SNR of the best-fitting template when the SNRs of the
+    """Signal-consistency test (App. E): decrease of the squared SNR of the best-fitting template when the SNRs of the
     candidate templates (rows, unit norm) are reweighted by their power chi^2.  x: data at the trigger time."""
     if not len(templates):
         return 0.

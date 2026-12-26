@@ -9,7 +9,7 @@ described in `dotsearch/vt.py`. Names: `<region>_<signals>`; `nsbh_mc2.4` and `n
 - searches: `dotsearch`; `full` (whole library at every sample); `cut_global` (energy cut, then whole library); `iashm`; `b22`
   ((2,2)-only bank); `upper_bound` (NSBH: VT bound without the energy cut)
 - source parameters: `e10`, `e20` (eccentricity at 10 and 20 Hz), `chi1_perp` (in-plane spin of the black hole), `eff_b22`
-- `bbh2_eccentric_precessing_12841pts*`: the smaller library of App. D, without the signal-consistency test, on the 100 noise
+- `bbh2_eccentric_precessing_12841pts*`: the smaller library of App. E, without the signal-consistency test, on the 100 noise
   segments with the full statistic and on all 400
 - `bbh2_two_detectors`: network triggers; `sum` is the sum of the single-detector statistics, `coherent` is Eq. (H1)
 
@@ -21,5 +21,5 @@ described in `dotsearch/vt.py`. Names: `<region>_<signals>`; `nsbh_mc2.4` and `n
 - `bbh{2,4,7}_masses.npz`: component masses that cover each region, and draws from the astrophysical population
 - `bbh{2,4,7}_ias_bank.npz`: the part of the IAS template bank in each region (see the main README)
 
-**`results/`**: `bbh0_library.csv` (library of App. F), `energy_cut_settings.json` (Table I and Fig. 6c), `method_figure.npz`
+**`results/`**: `bbh0_library.csv` (library of App. G 2), `energy_cut_settings.json` (App. D and Fig. 6c), `method_figure.npz`
 (Fig. 6), `single_numbers.json` (three numbers quoted from runs that are not included).

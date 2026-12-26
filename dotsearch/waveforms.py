@@ -101,7 +101,7 @@ def kappa(epsilon):
 def mode_vectors(hp, hc, iota, phi_ref):
     """The 42 mode vectors M_alpha(theta) of Eq. (2) from the polarizations at >= 21 orientations.
 
-    The model returns polarizations, h_plus - i h_cross = sum_lm Y_lm h_lm (Eq. B1, App. B).  Solving this linear system over a fixed set of
+    The model returns polarizations, h_plus - i h_cross = sum_lm Y_lm h_lm (Eq. B2, App. B).  Solving this linear system over a fixed set of
     orientations gives the mode vectors exactly.  hp, hc: (n_orientations, n_frequencies or n_basis).
     """
     Y = spherical_harmonics(iota, phi_ref)

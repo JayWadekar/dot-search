@@ -1,7 +1,7 @@
 """Fig. 3: sensitivity against compute for the NSBH searches, split into sub-populations.
 
 Triangles: strongly precessing (chi_1perp > 0.67) or eccentric (e_10 >~ 0.2, i.e. e_20 > 0.1 at 20 Hz) signals.  Open blue
-symbols: upper bound on the VT without the energy cut (App. D).  Open squares: (2,2) bank with time slicing, for which we
+symbols: upper bound on the VT without the energy cut (App. E).  Open squares: (2,2) bank with time slicing, for which we
 assume the sensitivity of the (2,2) bank.
 """
 from bbh import day_axis
