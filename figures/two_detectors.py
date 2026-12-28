@@ -1,4 +1,4 @@
-"""Fig. 9: idealized search with two detectors (App. I), precessing signals in BBH-2, without the signal-consistency test.
+"""Fig. 8: idealized search with two detectors (App. I), precessing signals in BBH-2, without the signal-consistency test.
 
 A signal is often weak in one of the detectors, so a network needs a looser energy cut than a single detector.  We show three
 cuts, which pass a fraction p of the noise samples in each detector.  The coherent statistic, Eq. (I1), is evaluated only for
@@ -34,4 +34,4 @@ if __name__ == '__main__':
     point(ax, bank, 1, None, 's', ORANGE, 5.8); note(ax, 'coincident\n$(2,2)$-only\ntemplate bank', bank, 1, 0, -5, 'center', 'top', color=ORANGE)
     ax.set(xscale='log', xlim=(3, 70), ylim=(0.86, 1.2), ylabel=VT_LABEL, xlabel=r'compute per output sample [$\mu$s, 1 core]'); ax.grid(axis='y', color=GRID, lw=0.4)
     ax.set_xticks([3, 10, 30], ['3', '10', '30']); ax.spines[['top', 'right']].set_visible(False); ax.set_title('Two detectors, precessing + higher harmonics, BBH-2', fontsize=8, pad=4)
-    save(fig, 'fig09_two_detectors')
+    save(fig, 'fig08_two_detectors')

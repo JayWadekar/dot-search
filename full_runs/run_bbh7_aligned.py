@@ -1,4 +1,4 @@
-"""dot-search against IAS-HM on aligned-spin signals with higher harmonics in BBH-7, for all mass ratios of the IAS-HM bank, q > 1/18 (Fig. 8).
+"""dot-search against IAS-HM on aligned-spin signals with higher harmonics in BBH-7, for all mass ratios of the IAS-HM bank, q > 1/18 (Fig. 7b).
 
   python run_bbh7_aligned.py library                     basis, library, test signals and threshold of the energy cut
   python run_bbh7_aligned.py effectualness

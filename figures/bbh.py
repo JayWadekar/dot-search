@@ -1,4 +1,4 @@
-"""Figs. 2, 7 and 8: sensitivity against compute for the BBH searches.
+"""Figs. 2 and 7: sensitivity against compute for the BBH searches.
 
 Top: effectualness (1% quantile, weighted by rho_opt^3).  Bottom: VT relative to the (2,2)-only search, with the
 signal-consistency test.  Filled circle: dot-search; light circle: energy cut, then marginalization over the whole library;
@@ -74,30 +74,27 @@ def figure_2():
 
 
 def figure_7():
-    name = 'bbh7_precessing'
-    fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 4.3), sharex=True, gridspec_kw={'height_ratios': [1.45, 1], 'hspace': 0.08}); c, v = draw(a, b, name)
-    note(b, CUT_LOCAL, c['dotsearch'], sum(v['dotsearch']), 0, 3, 'center', 'bottom')
-    note(b, NO_CUT, c['full'], v['full'][0], -7, 0, ha='right'); y = [r - e for r, e in v.values()], [r + e for r, e in v.values()]
-    b.set_ylim(min(0.9, min(y[0]) - 0.03), max(1.1, max(y[1]) + 0.1)); a.set_xlim(c['dotsearch'] / 8, c['full'] * 3)
-    a.set_ylabel(f'1{PERCENT} effectualness'); b.set_ylabel(VT_LABEL); day_axis(b).set_xlabel(CPU_LABEL); fig.align_ylabels([a, b])
-    a.legend(loc='lower center', bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=False, handletextpad=0.3, columnspacing=1.2, borderaxespad=0); save(fig, 'fig07_precessing_bbh7')
-
-
-def figure_8():
-    """Aligned spins, q > 1/18: the signals for which IAS-HM was built."""
-    e, ev = load('effectualness', 'bbh7_aligned'), load('vt_events', 'bbh7_aligned'); s = cost.SEARCHES['bbh7_aligned']
-    x = {'dotsearch': cost.dot_search(**s)['total'], 'b22': cost.template_bank(cost.n_bank('bbh7')), 'iashm': cost.template_bank(3 * cost.n_bank('bbh7'))}
-    fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 3.9), sharex=True, gridspec_kw={'height_ratios': [1.2, 1], 'hspace': 0.08}); b.axhline(1, color=GRID, lw=0.8, zorder=0)
-    for k, marker, color, size, filled, label in [('dotsearch', 'o', BLUE, 6.5, True, DOTSEARCH), ('b22', 's', ORANGE, 5.8, True, '$(2,2)$-only template bank'),
-                                                  ('iashm', '*', BLACK, 9, True, IASHM)]:
-        point(a, x[k], *eff_1percent(e, k), marker, color, size, filled); y = (1, None) if k == 'b22' else vt.vt_ratio(ev, k, far=FAR); point(b, x[k], *y, marker, color, size, filled)
-        a.plot([], [], marker, color=color, mfc=color if filled else 'white', ms=size, mec=color if marker == '*' else 'white', mew=0.6, label=label)
-    note(a, rf'$N_\mathrm{{SVD}}={s["n_svd"]}$, $r={s["r"]}$', x['dotsearch'], eff_1percent(e, 'dotsearch')[0], 0, 5, 'center', 'bottom')
-    a.set(xlim=(0.3, 30), ylim=(0.82, 1.0), ylabel=f'1{PERCENT} effectualness'); b.set(ylim=(0.9, 1.16), ylabel=VT_LABEL); style(a); style(b); a.tick_params(axis='x', which='both', bottom=False); day_axis(b).set_xlabel(CPU_LABEL); fig.align_ylabels([a, b])
-    a.legend(loc='lower center', bbox_to_anchor=(0.45, 1.02), ncol=2, frameon=False, handletextpad=0.3, columnspacing=1.0, borderaxespad=0); save(fig, 'fig08_aligned_bbh7')
+    """BBH-7: precessing signals, aligned spins with higher harmonics (what IAS-HM was built for), and (2,2)-only signals."""
+    lim = [(2.5e-3, 300), (2.5e-3, 0.5), (2.5e-3, 0.5)]
+    fig, A = plt.subplots(2, 3, figsize=(7.0, 3.3), sharex='col', sharey='row', gridspec_kw={'height_ratios': [1.3, 1], 'width_ratios': [1.5, 1, 1], 'hspace': 0.08, 'wspace': 0.07})
+    for j, (name, title) in enumerate([('bbh7_precessing', '(a) P+HM'), ('bbh7_aligned', '(b) Aligned, HM'), ('bbh7_only22', '(c) Aligned, $(2,2)$ only')]):
+        a, b = A[:, j]; e, ev, s, n = load('effectualness', name), load('vt_events', name), cost.SEARCHES[name], cost.n_bank('bbh7')
+        x = {'dotsearch': cost.dot_search(**s)['total'], 'b22': cost.template_bank(n), 'iashm': cost.template_bank(3 * n)}; b.axhline(1, color=GRID, lw=0.8, zorder=0)
+        for k, marker, color, size, label in [('dotsearch', 'o', BLUE, 6.5, DOTSEARCH), ('iashm', '*', BLACK, 9, IASHM), ('b22', 's', ORANGE, 5.8, '$(2,2)$-only template bank')]:
+            if f'eff_{k}' in e:
+                y = (1, None) if k == 'b22' else vt.vt_ratio(ev, k, far=FAR); point(a, x[k], *eff_1percent(e, k), marker, color, size); point(b, x[k], *y, marker, color, size)
+                a.plot([], [], marker, color=color, ms=size, mec=color if marker == '*' else 'white', mew=0.6, label=label)
+        y = eff_1percent(e, 'dotsearch')[0]; text = rf'$N_\mathrm{{SVD}}={s["n_svd"]}$, $r={s["r"]}$'
+        note(a, text, x['dotsearch'], y, *((8, 0) if j == 0 else (0, 6, 'center', 'bottom') if j == 1 else (-6, 6, 'left', 'bottom')))
+        if j == 0:
+            full = cost.full_statistic(**{k: s[k] for k in ('n_svd', 'r', 'n_library', 'n_epsilon') if k in s}); r, dr = vt.vt_ratio(ev, 'full', far=FAR); point(b, full, r, dr, filled=False)
+            r1, d1 = vt.vt_ratio(ev, 'dotsearch', far=FAR); note(b, CUT_LOCAL, x['dotsearch'], r1 + d1, 0, 3, 'center', 'bottom'); note(b, NO_CUT, full, r, -7, 0, ha='right')
+        style(a); style(b); a.tick_params(axis='x', which='both', bottom=False); a.set_xlim(*(v / PER_DAY for v in lim[j])); a.set_title(title, fontsize=9, loc='left'); day_axis(b)
+    A[0, 0].set(ylim=(0.77, 1.01), ylabel=f'1{PERCENT} effectualness'); A[1, 0].set(ylim=(0.89, 1.19), ylabel=VT_LABEL); fig.align_ylabels(A[:, 0]); fig.supxlabel(CPU_LABEL, fontsize=9.5, y=0.0)
+    fig.legend(*A[0, 0].get_legend_handles_labels(), loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, handletextpad=0.3, columnspacing=1.5, borderaxespad=0)
+    save(fig, 'fig07_bbh7')
 
 
 if __name__ == '__main__':
     figure_2()
     figure_7()
-    figure_8()

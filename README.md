@@ -62,9 +62,8 @@ Every figure is made in seconds from small processed files. "Full run" is what i
 | 4. Matrix operations | `fig04_matrix_operations.tex` | none (schematic) | 2 s | |
 | 5. Optimization loop | `fig05_optimization_loop.tex` | none (schematic) | 2 s | |
 | 6. Approximations of the statistic | `method.py` | `results/method_figure.npz`, `results/energy_cut_settings.json` | 20 s | `as_run/` |
-| 7. Precessing, BBH-7 | `bbh.py` | `vt_events/bbh7_precessing`, `effectualness/bbh7_precessing` | with 2 | `run_bbh_precessing.py 7` |
-| 8. Aligned spins, BBH-7 | `bbh.py` | `vt_events/bbh7_aligned`, `effectualness/bbh7_aligned` | with 2 | `run_bbh7_aligned.py` |
-| 9. Two detectors | `two_detectors.py` | `vt_events/bbh2_two_detectors` | 8 s | `as_run/` |
+| 7. BBH-7: precessing, aligned, (2,2) only | `bbh.py` | `vt_events/bbh7_*`, `effectualness/bbh7_*` | with 2 | (a): `run_bbh_precessing.py 7`; (b): `run_bbh7_aligned.py`; (c): `run_bbh7_only22.py` |
+| 8. Two detectors | `two_detectors.py` | `vt_events/bbh2_two_detectors` | 8 s | `as_run/` |
 | Table I | `check_numbers.py` | `vt_events/*` | 10 s | precessing BBH: `run_bbh_precessing.py 2`, `4`, `7`; others: `as_run/` |
 | Tables II and III | `check_numbers.py`, `dotsearch/cost.py` | `results/bbh0_library.csv` | 10 s | |
 

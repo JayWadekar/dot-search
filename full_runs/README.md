@@ -2,7 +2,7 @@
 
 Nothing here is needed to make the figures; the outputs are already in `data/`.
 
-## Precessing BBH signals (Figs. 2b and 7, Table I)
+## Precessing BBH signals (Figs. 2b and 7a, Table I)
 
 `run_bbh_precessing.py` repeats the comparison with the settings of the paper, using only this repository:
 
@@ -40,7 +40,7 @@ We have not repeated BBH-4 with this script; its stored results come from the or
 The full statistic at every sample (open circles) and the whole-library statistic after the cut (light circle) are available as
 `DotSearch.full`, but this script does not run them: they are 10 to 10^4 times more expensive.
 
-## Aligned-spin signals in BBH-7 (Fig. 8, Table I)
+## Aligned-spin signals in BBH-7 (Fig. 7b, Table I)
 
 `run_bbh7_aligned.py` compares `dot-search` with IAS-HM on aligned-spin signals with higher harmonics, for all mass ratios
 of the IAS-HM bank (q > 1/18). It has the stages `library`, `effectualness`, `noise 0 384`, `injections 0 4000` and `collect`.
@@ -52,7 +52,7 @@ noise segment and 12 injections (to 1e-5); we have not repeated the full run or 
 
 ## (2,2)-only signals in BBH-7 (App. F)
 
-`run_bbh7_only22.py` builds `dot-search` for quasi-circular (2,2) signals and compares it with the (2,2)-only bank (5 min).
+`run_bbh7_only22.py` builds `dot-search` for quasi-circular (2,2) signals and compares it with the (2,2)-only bank (Fig. 7c; 5 min).
 
 ## Eccentric, NSBH and two-detector runs
 

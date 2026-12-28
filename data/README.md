@@ -14,7 +14,7 @@ described in `dotsearch/vt.py`. Names: `<region>_<signals>`; `nsbh_mc2.4` and `n
 - `b22` and `iashm` use only the templates of the region itself; `b22_ext` and `iashm_ext` (BBH) include the sub-banks of the
   neighbouring regions that overlap it (App. G)
 - `bbh7_aligned`: aligned spins, q > 1/18; `q` is the mass ratio
-- `bbh7_only22`: `dot-search` built only for quasi-circular (2,2) signals (App. F)
+- `bbh7_only22`: `dot-search` built only for quasi-circular (2,2) signals (Fig. 7c)
 - `bbh2_two_detectors`: network triggers for energy cuts that pass a fraction `p` of the samples (names end in `_<p>`); `sum` is the sum of the single-detector statistics, `coherent` is Eq. (I1)
 
 **`effectualness/`**: match of each test signal with the best template of each search (`eff_<search>`), and its weight.

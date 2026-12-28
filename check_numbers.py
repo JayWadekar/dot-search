@@ -52,7 +52,7 @@ for n, p in [(2, '0.17'), (7, '0.12')]:
     check(f'BBH-{n}: 1% effectualness, dot-search minus IAS-HM', p, eff(f'bbh{n}_precessing', 'dotsearch') - eff(f'bbh{n}_precessing', 'iashm'))
 check('BBH-7, q < 0.2, aligned spins: IAS-HM (stored result)', '1.18 +- 0.12', *stored['IAS-HM / (2,2), aligned-spin BBH-7 injections with q < 0.2'])
 
-print('--- Aligned-spin signals, BBH-7, q > 1/18 (Fig. 8; Sec. IV B; App. F)')
+print('--- Aligned-spin signals, BBH-7, q > 1/18 (Fig. 7b; Sec. IV B; App. F)')
 n = 'bbh7_aligned'; one = cost.dot_search(**cost.SEARCHES[n])['total']
 for s, p in (('dotsearch', '0.97'), ('iashm', '0.96'), ('b22', '0.85')):
     check(f'1% effectualness, {s}', p, eff(n, s))
@@ -60,7 +60,7 @@ check('VT, dot-search / IAS-HM', '1.06 +- 0.04', *ratio(n, reference='iashm')); 
 check('dot-search is cheaper than IAS-HM by', '4', cost.template_bank(3 * cost.N_BANK['bbh7']) / one)
 ev = vt.load_events(DATA / 'vt_events' / f'{n}.npz'); check('weight of signals with q < 0.2', '0.02', ev['weight'][ev['q'] < 0.2].sum() / ev['weight'].sum())
 
-n = 'bbh7_only22'; print('--- dot-search for (2,2)-only signals, BBH-7 (App. F)')
+n = 'bbh7_only22'; print('--- dot-search for (2,2)-only signals, BBH-7 (Fig. 7c; App. F)')
 for s in ('dotsearch', 'b22'):
     check(f'1% effectualness, {s}', '0.97', eff(n, s))
 check('VT, dot-search / (2,2) bank', '0.97 +- 0.02', *ratio(n)); check('VT, dot-search / (2,2) bank, no test', '0.98 +- 0.02', *ratio(n, test=False)); check('dot-search is cheaper than the (2,2) search by', '11', cost.template_bank(90) / cost.dot_search(**cost.SEARCHES[n])['total'])
@@ -109,7 +109,7 @@ check('loss of VT from local marginalization', '0.01', 1 - y['0.001, local']); c
 for cut, a, b in (('E5', '0.05', '0.01'), ('E10', '0.15', '0.06')):
     v = cuts['aligned_bbh7'][f'{cut}, 1e-3, local']['vt']; check(f'aligned spins, BBH-7, {cut} cut: loss at 1e-2 per second', a, 1 - v[0]); check(f'aligned spins, BBH-7, {cut} cut: loss at 1e-3 per second', b, 1 - v[2])
 
-print('--- Two detectors (Fig. 9; App. I)')
+print('--- Two detectors (Fig. 8; App. I)')
 runs, bank = two_detectors(vt.load_events(DATA / 'vt_events' / 'bbh2_two_detectors.npz'))
 (_, first, second, coherent, total), tight = runs[0], runs[1]
 check('p = 0.03: coherent dot-search / coincident (2,2) search', '1.11 +- 0.05', *coherent); check('p = 0.03: sum of the single-detector statistics', '0.98 +- 0.03', *total)

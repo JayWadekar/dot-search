@@ -1,5 +1,5 @@
 """dot-search built only for quasi-circular (2,2) signals, against the (2,2)-only bank of BBH-7 (90 templates).  Aligned spins, q > 1/18: masses, spins, noise and
-SNRs as in Fig. 8, but IMRPhenomXAS waveforms ((2,2) mode).  One template per library point (r = 1); amplitude and phase marginalized analytically.   
+SNRs as in Fig. 7b, but IMRPhenomXAS waveforms ((2,2) mode).  One template per library point (r = 1); amplitude and phase marginalized analytically.   
 Usage: python run_bbh7_only22.py NPROC   (5 min with 24 processes; writes out/; the paper uses 10 basis vectors)"""
 import os, sys, json, time
 for v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NUMBA_NUM_THREADS'): os.environ[v] = '1'
