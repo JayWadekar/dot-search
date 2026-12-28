@@ -8,4 +8,5 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 find "$here" -name '*.py' -exec sed -i -e "s#@RUNS@#$here#g" -e "s#@IAS_REPO@#$1#g" -e "s#@IAS_BANKS@#$2#g" {} +
 for d in ecc nsbh precessing pareto fastbank report scripts; do mkdir -p "$here/$d/cache" "$here/$d/results"; done
+mkdir -p "$here/ownbank/out" "$here/ownbank/logs"
 echo "paths set; next: export DOTSEARCH_RUNS=$here"

@@ -1,4 +1,4 @@
-"""Compute model of the searches (App. G; Tables II and III).
+"""Compute model of the searches (App. H; Tables III and IV).
 
 Costs are microseconds per output sample of one detector, on one core.  They are modelled from the measured time of each
 elementary operation, not measured end to end.
@@ -17,7 +17,7 @@ def product(n_svd):
 
 
 def dot_search(n_svd, r, n_library, cut_products=0, p=1e-3, m=64, n_epsilon=256, n_locate=None):
-    """Two-stage statistic, Eq. (7), split as in Table II.
+    """Two-stage statistic, Eq. (7), split as in Table III.
 
     cut_products: products of length N_SVD per sample in the energy cut (16 subspaces x 5 dimensions = 80; the E_5 cut
                   needs none); p: fraction of samples that pass; n_locate: products needed to find theta_star
@@ -43,7 +43,7 @@ def template_bank(n_filters):
     return n_filters * (FFT + ABS)
 
 
-# Searches of the paper (Table II).  n_bank: (2,2) templates; ias_hm: whether we compare with IAS-HM.
+# Searches of the paper (Table III).  n_bank: (2,2) templates; ias_hm: whether we compare with IAS-HM.
 # n_locate: two-level search for theta_star (App. E): 250 cells x 32 dimensions, then the points of the 32 best cells.
 _NSBH = dict(cut_products=120, p=3e-3, m=32)              # 24 subspaces x 5 dimensions
 SEARCHES = {
@@ -53,10 +53,13 @@ SEARCHES = {
     'bbh2_precessing': dict(n_svd=100, r=8, n_library=4989, cut_products=80),
     'bbh4_precessing': dict(n_svd=60, r=8, n_library=3778),
     'bbh7_precessing': dict(n_svd=60, r=5, n_library=662),
+    'bbh7_aligned': dict(n_svd=60, r=5, n_library=526),
+    'bbh7_only22': dict(n_svd=10, r=1, n_library=59, m=59, n_epsilon=1),        # (2,2)-only signals, one template per point
     'bbh2_eccentric': dict(n_svd=150, r=8, n_library=1691, n_epsilon=512),
     'bbh4_eccentric': dict(n_svd=80, r=10, n_library=608, n_epsilon=512),
     'bbh2_eccentric_precessing': dict(n_svd=200, r=8, n_library=51583, n_epsilon=512)}
-N_BANK = {'nsbh_mc2.4_precessing': 7187, 'nsbh_mc4.0_precessing': 24922, 'nsbh_mc2.4_eccentric': 7187, 'bbh2': 1934, 'bbh4': 819, 'bbh7': 375}
+N_BANK = {'nsbh_mc2.4_precessing': 7187, 'nsbh_mc4.0_precessing': 24922, 'nsbh_mc2.4_eccentric': 7187, 'bbh2': 1473, 'bbh4': 200, 'bbh7': 90}
+N_BANK_EXT = {'bbh2': 1934, 'bbh4': 819, 'bbh7': 375}       # with the neighbouring sub-banks (searches b22_ext, iashm_ext)
 # (2,2) bank with time slicing, from the measured SVD ranks of the bank in each time slice (~95% of it is the
 # reconstruction of the SNR time series of every template)
 TIME_SLICED_BANK = {2.4: 16.9, 4.0: 111.6}
@@ -66,7 +69,7 @@ def n_bank(search):
     return N_BANK.get(search) or N_BANK[search.split('_')[0]]
 
 
-# ----------------------------------------------------------------------------------------------- full search range (App. G 2)
+# ----------------------------------------------------------------------------------------------- full search range (App. H 2)
 def _patches(n_svd, cut_products, p, m):
     """FFTs, cut and local marginalization, paid once per patch; n_svd: basis size of each patch."""
     return sum(dot_search(k, 8, 0, cut_products, p, m)['total'] for k in np.atleast_1d(n_svd))
@@ -79,18 +82,18 @@ def _locating(n_library, n_svd, p, two_level):
 
 def full_range_nsbh(signals, n_bank=1.32e6):
     """(optimistic, pessimistic) cost over Mc = 2.0-4.6 Msun, with 8 patches of width 0.33 Msun."""
-    basis, density = {'P': ((1, 1), (2.3, 4.6)), 'E': ((1.6, 1.6), (7.3, 14.6)), 'EP': ((2, 2.5), (17, 27))}[signals]
+    basis, density = {'P': ((1, 1), (2.3, 4.6)), 'E': ((1.6, 1.6), (7.3, 14.6)), 'EP': ((2, 2.5), (17, 35))}[signals]
     n_svd = np.interp(2.0 + 0.325 * (np.arange(8) + 0.5), [2.4, 4.0], [375, 425])      # measured for precessing signals
     return [_patches(n_svd * b, 120, 3e-3, 32) + _locating(d * n_bank, (n_svd * b).mean(), 3e-3, True) for b, d in zip(basis, density)]
 
 
 # (2,2) templates of the IAS BBH bank outside BBH-0 (17 regions; the last entry merges BBH-9 to BBH-16), and the
 # optimistic / pessimistic basis size for eccentric + precessing signals; precessing (eccentric) signals need 0.5 (0.75) of it
-_REGIONS = {1: (4103, 250, 600), 2: (1934, 200, 200), 3: (1798, 200, 250), 4: (720, 150, 200), 5: (385, 120, 160),
+_REGIONS = {1: (4103, 250, 600), 2: (1473, 200, 200), 3: (2259, 200, 250), 4: (720, 150, 200), 5: (385, 120, 160),
             6: (239, 100, 140), 7: (90, 80, 120), 8: (46, 80, 120), 9: (47, 80, 120)}
 N_LOW, N_REST = 16547, 4606                 # templates of the lowest-mass sub-bank of BBH-0, and of its other sub-banks
 N_BBH = N_LOW + N_REST + sum(v[0] for v in _REGIONS.values())
-_DENSITY = {'P': 4989 / 1934, 'E': 1691 / 1934, 'EP': 51583 / 1934}           # library points per template in BBH-2
+_DENSITY = {'P': 4989 / 1473, 'E': 1691 / 1473, 'EP': 51583 / 1473}           # library points per template in BBH-2
 _BBH2 = {'P': 'bbh2_precessing', 'E': 'bbh2_eccentric', 'EP': 'bbh2_eccentric_precessing'}
 
 

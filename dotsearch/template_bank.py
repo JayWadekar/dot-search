@@ -9,16 +9,22 @@ import numba
 from . import waveforms as wf
 
 
-class TemplateBank:
-    """Templates of all sub-banks that overlap one region: filters (n_templates, 3, n_freq) for the (2,2), (3,3) and (4,4)
-    harmonics, whitened and orthonormalized; log_prior: astrophysical prior of each template."""
+OWN_SUB_BANKS = {2: (0, 1, 2), 4: (2, 3), 7: (3, 4)}         # of each region, among those in data/inputs/bbh*_ias_bank.npz
 
-    def __init__(self, region):
+
+class TemplateBank:
+    """Templates of the sub-banks of one region: filters (n_templates, 3, n_freq) for the (2,2), (3,3) and (4,4)
+    harmonics, whitened and orthonormalized; log_prior: astrophysical prior of each template.
+    neighbours: also use the sub-banks of the adjacent regions that overlap this one (names ending in _ext in data/)."""
+
+    def __init__(self, region, neighbours=False):
         with np.load(wf.INPUTS / f'bbh{region.number}_ias_bank.npz') as z:
             self.parts = [{k.split('_', 1)[1]: z[k] for k in z.files if k.startswith(f'{i}_')} for i in range(len(z['names']))]
         self.filters = np.concatenate([orthonormalize(mode_filters(p)) for p in self.parts])
         self.log_prior = np.concatenate([p['log_prior'] for p in self.parts])
         self.sub_bank = np.repeat(np.arange(len(self.parts)), [len(p['log_prior']) for p in self.parts])
+        if not neighbours:
+            m = np.isin(self.sub_bank, OWN_SUB_BANKS[region.number]); self.filters, self.log_prior, self.sub_bank = self.filters[m], self.log_prior[m], self.sub_bank[m]
 
     def statistics(self, correlate, n_time, floor=22.0, n_chunk=64, harmonics=True):
         """(2,2)-only and IAS-HM statistics at n_time samples (IAS-HM only if `harmonics`).

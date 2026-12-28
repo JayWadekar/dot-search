@@ -3,7 +3,7 @@ import numpy as np
 from .waveforms import INPUTS
 
 # N_SVD: number of basis vectors; r: effective number of harmonics; n_candidates: candidates for the library;
-# n_subspaces: subspaces of the SVD energy cut (1: energy of the five leading basis vectors, E_5).  Table II.
+# n_subspaces: subspaces of the SVD energy cut (1: energy of the five leading basis vectors, E_5).  Table III.
 SETTINGS = {2: dict(n_svd=100, r=8, n_candidates=24000, n_subspaces=16),
             4: dict(n_svd=60, r=8, n_candidates=24000, n_subspaces=1),
             7: dict(n_svd=60, r=5, n_candidates=6000, n_subspaces=1)}

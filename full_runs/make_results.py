@@ -21,10 +21,10 @@ for key, (run, rows) in names.items():
 json.dump(out, open(OUT / 'energy_cut_settings.json', 'w'), indent=1)
 
 # single numbers quoted in the text, from runs whose events are not included here: VT ratio and bootstrap error at 1e-3 per second
-low_q = load('pareto/results/vt_lowq_BBH7_L41.json')['ratio']['iashm/b22_prior|all']
+low_q = load('ownbank/lowq.json')['0.001,test']
 small = load('nsbh/results/ne6_f20_mc2.400_w0.0200_e0.2_s21-22-23-24-25-26/vt.json')['splits']['all']['lib+chi2 / bank+chi2']
 aligned = np.load(RUNS / 'nsbh/results/n12_ff22_f20_mc4.000_w0.0200_Z.npz')['ff22']
-json.dump({'IAS-HM / (2,2), aligned-spin BBH-7 injections with q < 0.2': [low_q['point'][2], low_q['std'][2]],
+json.dump({'IAS-HM / (2,2), aligned-spin BBH-7 injections with q < 0.2': low_q,
            'dot-search / (2,2), eccentric NSBH, library of 22707 points': [small['point'][2], small['std'][2]],
            'median effectualness of the (2,2) bank, NSBH at Mc = 4.0 with in-plane spins set to zero': float(np.median(aligned))},
           open(OUT / 'single_numbers.json', 'w'), indent=1)

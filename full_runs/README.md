@@ -40,6 +40,20 @@ We have not repeated BBH-4 with this script; its stored results come from the or
 The full statistic at every sample (open circles) and the whole-library statistic after the cut (light circle) are available as
 `DotSearch.full`, but this script does not run them: they are 10 to 10^4 times more expensive.
 
+## Aligned-spin signals in BBH-7 (Fig. 8, Table I)
+
+`run_bbh7_aligned.py` compares `dot-search` with IAS-HM on aligned-spin signals with higher harmonics, for all mass ratios
+of the IAS-HM bank (q > 1/18). It has the stages `library`, `effectualness`, `noise 0 384`, `injections 0 4000` and `collect`.
+It also runs the banks with the neighbouring sub-banks (`b22_ext`, `iashm_ext`; App. G).
+The library takes 8 min.
+
+**Check.** The stored results come from an earlier version of this script. The present version gives the same statistics for one
+noise segment and 12 injections (to 1e-5); we have not repeated the full run or the `library` and `effectualness` stages with it.
+
+## (2,2)-only signals in BBH-7 (App. F)
+
+`run_bbh7_only22.py` builds `dot-search` for quasi-circular (2,2) signals and compares it with the (2,2)-only bank (5 min).
+
 ## Eccentric, NSBH and two-detector runs
 
 The original scripts are in [`as_run/`](as_run/README.md). They need the IAS pipeline and its bank.

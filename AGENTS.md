@@ -12,7 +12,7 @@ Run everything from the repository root. There is no package to install: scripts
 ```bash
 conda env create -f environment.yml && conda activate dot-search
 python tests/test_quick.py       # conventions, statistic, template banks against stored results; 2 min on 8 cores
-python check_numbers.py          # 156 numbers of the paper from data/; 10 s; must end with "0 differ"
+python check_numbers.py          # 210 numbers of the paper from data/; 10 s; must end with "0 differ"
 python figures/make_all.py       # all figures; 1 min; overwrites figures/output/
 ```
 
@@ -91,10 +91,12 @@ Keep the default sizes of `build_library` for results: this library is too small
 | compute of a changed method | `cost.py`; keep it consistent with the operations in `statistic.py` |
 
 After changing the basis, library or energy cut, compute the energy threshold again (`Comparison.set_energy_threshold`).
-`TemplateBank` exists only for regions 2, 4 and 7; `DotSearch` does not need it.
+`TemplateBank` exists only for regions 2, 4 and 7, and uses the templates of the region itself unless `neighbours=True` (searches
+`b22_ext` and `iashm_ext` in `data/`); `DotSearch` does not need it.
 
 ## Limits
 
+- Aligned spins: `full_runs/run_bbh7_aligned.py` runs `dotsearch/` on aligned-spin signals, compared with IAS-HM.
 - Not in `dotsearch/`: eccentric, NSBH and two-detector searches. Their original scripts are in `full_runs/as_run/`; they need
   software and template banks that are not public. Do not try to run them, and do not take them as a model for new code.
 - Simulated Gaussian noise only: there is no reading of detector data, no glitch rejection beyond the power chi^2 test, and no

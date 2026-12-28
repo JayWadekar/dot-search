@@ -4,6 +4,9 @@ You only need this script if you redo the full runs; the files it writes are in 
 For every search we keep (i) the loudest background bins, down to a false-alarm rate of 0.03 /s, well below the thresholds
 of the paper (1e-2 to 1e-3 /s), without and with the signal-consistency test, and (ii) the statistic of every injection.
 
+The BBH template banks written here include the neighbouring regions (App. G).  as_run/ownbank/collect.py and collect_small.py then
+rename them to b22_ext and iashm_ext, and add b22 and iashm with only the templates of the region itself.
+
 Usage: DOTSEARCH_RUNS=<directory of the full runs> python make_vt_events.py
 """
 import glob, json, os
@@ -218,18 +221,15 @@ def nsbh_eccentric():
 
 
 def two_detectors():
-    R = RUNS / 'precessing/results/t1_twodet_BBH2'; B = np.load(R / 'bins.npz'); V = B['incV']; n = V.shape[1]
-    a = np.full(V.size, -np.inf, np.float32)
-    for g in glob.glob(str(R / 'cand_coh_NE4096*.npz')):
-        z = np.load(g); a[z['flat']] = z['val']
-    C = a.reshape(V.shape); k = np.isfinite(C); b = np.load(R / 'b22all.npz')['V']; kb = b >= np.sort(b.ravel())[::-1][8000]
-    files = [np.load(p) for p in sorted(glob.glob(str(R / 'inj_*.npz')))]
-    I = {q: np.concatenate([f[q] for f in files]) for q in ('signet', 'wimp', 'inc', 'coh4096', 'b22n')}
-    p = OUT / 'bbh2_two_detectors.npz'
-    np.savez_compressed(p, nseg=n, T_noise=float(B['Tn']), noise_sum=V[k], noise_coherent=C[k], noise_seg=np.nonzero(k)[1].astype(np.int16),
-                        noise_b22=b[kb], noise_b22_seg=np.nonzero(kb)[1].astype(np.int16), weight=(I['signet'] ** 3 * I['wimp']),
-                        inj_sum=I['inc'], inj_coherent=I['coh4096'], inj_b22=I['b22n'])
-    print(p.name, len(I['inc']), 'injections', os.path.getsize(p) // 1024, 'kB')
+    """Network triggers with an energy cut that passes a fraction p of the samples in each detector; only sums above 8."""
+    R = RUNS / 'precessing/results/t1_twodet_BBH2'; b = np.load(R / 'b22all.npz')['V']; kb = b >= np.sort(b.ravel())[::-1][8000]; P = (0.03, 0.01, 0.003)
+    files = [np.load(p) for p in sorted(glob.glob(str(R / 'inj_*.npz')))]; I = {q: np.concatenate([f[q] for f in files]) for q in ('idx', 'signet', 'wimp', 'b22n', 'coh4096')}
+    I = {q: v[np.argsort(I['idx'])] for q, v in I.items()}; out = dict(p=np.array(P), nseg=b.shape[1], T_noise=float(np.load(R / 'bins.npz')['Tn']), weight=I['signet'] ** 3 * I['wimp'], inj_b22=I['b22n'],
+                                                                       inj_coherent=I['coh4096'], noise_b22=b[kb], noise_b22_seg=np.nonzero(kb)[1].astype(np.int16))
+    for p in P:                                                  # written by as_run/report/twodet_cut/vt3.py
+        with np.load(RUNS / f'report/twodet_cut/ev_{p}.npz') as z:
+            out.update({f'noise_sum_{p}': z['noise_sum'].astype(np.float32), f'noise_coherent_{p}': z['noise_coherent'].astype(np.float32), f'noise_seg_{p}': z['noise_seg'].astype(np.int16), f'inj_sum_{p}': z['inj_sum']})
+    f = OUT / 'bbh2_two_detectors.npz'; np.savez_compressed(f, **out); print(f.name, len(I['idx']), 'injections', os.path.getsize(f) // 1024, 'kB')
 
 
 if __name__ == '__main__':

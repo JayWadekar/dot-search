@@ -4,6 +4,8 @@ The effectualness of a signal is its largest match with any template of a search
 dot-search over the library points and over physical orientations, for IAS-HM also over the harmonic amplitudes.
 Each file has weight (rho_opt^3, times the importance weight of the injected SNR for NSBH) and eff_<search>.
 
+For the BBH banks, as_run/ownbank/collect.py adds the searches with only the templates of the region (see make_vt_events.py).
+
 Usage: DOTSEARCH_RUNS=<directory of the full runs> python make_effectualness.py
 """
 import glob, os

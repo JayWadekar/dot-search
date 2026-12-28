@@ -41,7 +41,7 @@ schematics (Figs. 1, 4 and 5) need `pdflatex` with TikZ.
 | | What | Time |
 |---|---|---|
 | `python figures/make_all.py` | all figures, written to `figures/output/` | 1 min |
-| `python check_numbers.py` | recomputes 156 numbers quoted in the paper and compares them with the printed values | 10 s |
+| `python check_numbers.py` | recomputes 210 numbers quoted in the paper and compares them with the printed values | 10 s |
 | `python tests/test_quick.py` | checks the installation and the method against stored results of the paper | 2 min on 8 cores |
 | [`notebooks/01_method_walkthrough.ipynb`](notebooks/01_method_walkthrough.ipynb) | the method step by step, for one binary | 1 min |
 | [`notebooks/02_small_search.ipynb`](notebooks/02_small_search.ipynb) | a complete small search from scratch: library, noise, injections, comparison with two template banks | 16 min on 8 cores |
@@ -63,7 +63,8 @@ Every figure is made in seconds from small processed files. "Full run" is what i
 | 5. Optimization loop | `fig05_optimization_loop.tex` | none (schematic) | 2 s | |
 | 6. Approximations of the statistic | `method.py` | `results/method_figure.npz`, `results/energy_cut_settings.json` | 20 s | `as_run/` |
 | 7. Precessing, BBH-7 | `bbh.py` | `vt_events/bbh7_precessing`, `effectualness/bbh7_precessing` | with 2 | `run_bbh_precessing.py 7` |
-| 8. Two detectors | `two_detectors.py` | `vt_events/bbh2_two_detectors` | 8 s | `as_run/` |
+| 8. Aligned spins, BBH-7 | `bbh.py` | `vt_events/bbh7_aligned`, `effectualness/bbh7_aligned` | with 2 | `run_bbh7_aligned.py` |
+| 9. Two detectors | `two_detectors.py` | `vt_events/bbh2_two_detectors` | 8 s | `as_run/` |
 | Table I | `check_numbers.py` | `vt_events/*` | 10 s | precessing BBH: `run_bbh_precessing.py 2`, `4`, `7`; others: `as_run/` |
 | Tables II and III | `check_numbers.py`, `dotsearch/cost.py` | `results/bbh0_library.csv` | 10 s | |
 
@@ -76,12 +77,12 @@ dotsearch/            the method; each file starts with the section of the paper
   waveforms.py          precessing signals, their 42 mode vectors and orientation coefficients     Sec. II A, Eq. 2, App. B
   library.py            SVD basis, truncation to rank r, greedy placement, prior weights           Sec. II B, Eq. 3
   statistic.py          energy cut, search for theta_star, marginalization                         Secs. II C, III, Eqs. 4-6
-  cost.py               compute model                                                              Eq. 7, App. G
+  cost.py               compute model                                                              Eq. 7, App. H
   template_bank.py      the (2,2)-only and IAS-HM searches that we compare with                    Sec. IV A
   simulate.py           noise, injections, matched filter, signal-consistency test                 Sec. IV A, App. E
   search.py             the complete comparison for one region
   vt.py, effectualness.py   sensitive volume at fixed false-alarm rate; weighted quantiles         App. E
-  region.py             settings of the three BBH regions                                          Table II
+  region.py             settings of the three BBH regions                                          Table III
 data/                 inputs of the searches and small processed results (11 MB); see data/README.md
 figures/              one script per figure, and the figures
 notebooks/            start here to learn the method

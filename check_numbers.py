@@ -45,22 +45,35 @@ stored = json.load(open(DATA / 'results' / 'single_numbers.json')); cuts = json.
 
 print('--- Precessing BBH signals (Figs. 2b, 7; Sec. IV B; App. E and F)')
 v2 = vt_ratios('bbh2_precessing'); c2 = costs('bbh2_precessing')
-check('BBH-2: VT, cut + marginalization over the whole library', '1.11 +- 0.06', *v2['cut_global'])
+check('BBH-2: VT, cut + marginalization over the whole library', '1.26 +- 0.06', *v2['cut_global'])
 check('BBH-2: compute of cut + whole library / dot-search', '8', c2['cut_global'] / c2['dotsearch'])
-check('BBH-2: dot-search is cheaper than the (2,2) search by', '13', c2['b22'] / c2['dotsearch'])
-for n, p in [(2, '0.10'), (7, '0.04')]:
+check('BBH-2: dot-search is cheaper than the (2,2) search by', '10', c2['b22'] / c2['dotsearch'])
+for n, p in [(2, '0.17'), (7, '0.12')]:
     check(f'BBH-{n}: 1% effectualness, dot-search minus IAS-HM', p, eff(f'bbh{n}_precessing', 'dotsearch') - eff(f'bbh{n}_precessing', 'iashm'))
-check('BBH-7, q < 0.2, aligned spins: IAS-HM (stored result)', '1.17 +- 0.13', *stored['IAS-HM / (2,2), aligned-spin BBH-7 injections with q < 0.2'])
+check('BBH-7, q < 0.2, aligned spins: IAS-HM (stored result)', '1.18 +- 0.12', *stored['IAS-HM / (2,2), aligned-spin BBH-7 injections with q < 0.2'])
+
+print('--- Aligned-spin signals, BBH-7, q > 1/18 (Fig. 8; Sec. IV B; App. F)')
+n = 'bbh7_aligned'; one = cost.dot_search(**cost.SEARCHES[n])['total']
+for s, p in (('dotsearch', '0.97'), ('iashm', '0.96'), ('b22', '0.85')):
+    check(f'1% effectualness, {s}', p, eff(n, s))
+check('VT, dot-search / IAS-HM', '1.06 +- 0.04', *ratio(n, reference='iashm')); check('VT, dot-search / IAS-HM at 3e-4 per second', '1.01 +- 0.02', *ratio(n, reference='iashm', far=3e-4))
+check('dot-search is cheaper than IAS-HM by', '4', cost.template_bank(3 * cost.N_BANK['bbh7']) / one)
+ev = vt.load_events(DATA / 'vt_events' / f'{n}.npz'); check('weight of signals with q < 0.2', '0.02', ev['weight'][ev['q'] < 0.2].sum() / ev['weight'].sum())
+
+n = 'bbh7_only22'; print('--- dot-search for (2,2)-only signals, BBH-7 (App. F)')
+for s in ('dotsearch', 'b22'):
+    check(f'1% effectualness, {s}', '0.97', eff(n, s))
+check('VT, dot-search / (2,2) bank', '0.97 +- 0.02', *ratio(n)); check('VT, dot-search / (2,2) bank, no test', '0.98 +- 0.02', *ratio(n, test=False)); check('dot-search is cheaper than the (2,2) search by', '11', cost.template_bank(90) / cost.dot_search(**cost.SEARCHES[n])['total'])
 
 print('--- Eccentric BBH signals (Fig. 2c; Sec. IV C)')
-c = costs('bbh2_eccentric'); check('BBH-2: dot-search is cheaper than the (2,2) search by', '13', c['b22'] / c['dotsearch'])
+c = costs('bbh2_eccentric'); check('BBH-2: dot-search is cheaper than the (2,2) search by', '10', c['b22'] / c['dotsearch'])
 
 print('--- Eccentric and precessing BBH signals (Fig. 2a; Sec. IV D; App. E)')
 n = 'bbh2_eccentric_precessing'; c = costs(n)
-check('12841-point library, no test', '1.16 +- 0.04', *ratio(n + '_12841pts_all_noise', test=False))
+check('12841-point library, no test', '1.17 +- 0.05', *ratio(n + '_12841pts_all_noise', test=False))
 check('12841 points: full statistic / dot-search', '1.02 +- 0.02', *ratio(n + '_12841pts', 'full', reference='dotsearch', test=False))
 check('12841 points: cut + whole library / dot-search', '1.00 +- 0.02', *ratio(n + '_12841pts', 'cut_global', reference='dotsearch', test=False))
-check('dot-search is cheaper than the (2,2) search by', '7', c['b22'] / c['dotsearch']); check('compute of cut + whole library / dot-search', '~90', c['cut_global'] / c['dotsearch'])
+check('dot-search is cheaper than the (2,2) search by', '6', c['b22'] / c['dotsearch']); check('compute of cut + whole library / dot-search', '~90', c['cut_global'] / c['dotsearch'])
 check('compute of the full statistic / dot-search (1e4)', '9', c['full'] / c['dotsearch'] / 1e4)
 
 print('--- NSBH signals (Fig. 3; Sec. IV E; App. E)')
@@ -96,17 +109,21 @@ check('loss of VT from local marginalization', '0.01', 1 - y['0.001, local']); c
 for cut, a, b in (('E5', '0.05', '0.01'), ('E10', '0.15', '0.06')):
     v = cuts['aligned_bbh7'][f'{cut}, 1e-3, local']['vt']; check(f'aligned spins, BBH-7, {cut} cut: loss at 1e-2 per second', a, 1 - v[0]); check(f'aligned spins, BBH-7, {cut} cut: loss at 1e-3 per second', b, 1 - v[2])
 
-print('--- Two detectors (Fig. 8; App. H)')
-coherent, total, bank = two_detectors(vt.load_events(DATA / 'vt_events' / 'bbh2_two_detectors.npz'))
-check('coherent dot-search / coincident (2,2) search', '1.08 +- 0.05', *coherent[0][1:]); check('sum of the single-detector statistics', '0.95 +- 0.03', *total[1:]); check('compute of the filtering [us]', '3.5', total[0]); check('compute of the coincident search [us]', '45', bank)
+print('--- Two detectors (Fig. 9; App. I)')
+runs, bank = two_detectors(vt.load_events(DATA / 'vt_events' / 'bbh2_two_detectors.npz'))
+(_, first, second, coherent, total), tight = runs[0], runs[1]
+check('p = 0.03: coherent dot-search / coincident (2,2) search', '1.11 +- 0.05', *coherent); check('p = 0.03: sum of the single-detector statistics', '0.98 +- 0.03', *total)
+check('p = 0.03: compute of the single-detector stages [us]', '16', first); check('p = 0.03: compute of the coherent stage [us]', '2.6', second); check('compute of the coincident search [us]', '34', bank)
+check('p = 0.03: cheaper than the coincident search by', '1.9', bank / (first + second)); check('p = 0.01: total compute [us]', '8', tight[1] + tight[2]); check('p = 0.01: coherent dot-search / coincident (2,2) search', '1.06 +- 0.04', *tight[3])
 
 print('--- Table I (VT relative to the (2,2)-only search: dot-search and IAS-HM, with and without the consistency test)')
 high, strong = (lambda e: e['e10'] > 0.3), (lambda e: e['chi1_perp'] > 0.67)
-for n, select, *paper in [('bbh2_eccentric_precessing', None, '1.20 +- 0.04', '1.06 +- 0.02', '1.14 +- 0.04', '1.02 +- 0.02'), ('bbh2_eccentric_precessing', high, '1.29 +- 0.11', '1.09 +- 0.04', None, None),
-                          ('bbh2_precessing', None, '1.10 +- 0.06', '0.95 +- 0.03', '1.06 +- 0.05', '0.93 +- 0.04'), ('bbh4_precessing', None, '1.16 +- 0.05', '1.04 +- 0.03', '1.08 +- 0.04', '0.98 +- 0.03'),
-                          ('bbh7_precessing', None, '1.04 +- 0.04', '1.01 +- 0.04', '1.04 +- 0.04', '1.00 +- 0.02'),
-                          ('bbh2_eccentric', None, '1.12 +- 0.04', '1.02 +- 0.02', '1.09 +- 0.04', '1.01 +- 0.02'), ('bbh2_eccentric_e0.3-0.5', None, '1.19 +- 0.03', '1.02 +- 0.02', '1.11 +- 0.03', '0.99 +- 0.02'),
-                          ('bbh4_eccentric', None, '1.13 +- 0.03', '1.02 +- 0.02', '1.10 +- 0.03', '0.99 +- 0.02'), ('bbh4_eccentric_e0.3-0.5', None, '1.17 +- 0.03', None, '1.11 +- 0.03', None),
+for n, select, *paper in [('bbh2_eccentric_precessing', None, '1.26 +- 0.06', '1.05 +- 0.03', '1.15 +- 0.04', '1.00 +- 0.03'), ('bbh2_eccentric_precessing', high, '1.33 +- 0.11', '1.09 +- 0.04', None, None),
+                          ('bbh2_precessing', None, '1.25 +- 0.06', '1.01 +- 0.02', '1.17 +- 0.06', '0.99 +- 0.02'), ('bbh4_precessing', None, '1.18 +- 0.06', '1.06 +- 0.04', '1.12 +- 0.05', '1.00 +- 0.03'),
+                          ('bbh7_precessing', None, '1.04 +- 0.05', '0.96 +- 0.04', '1.08 +- 0.04', '0.99 +- 0.02'),
+                          ('bbh7_aligned', None, '1.00 +- 0.04', '0.94 +- 0.04', '1.03 +- 0.04', '0.97 +- 0.01'),
+                          ('bbh2_eccentric', None, '1.07 +- 0.04', '1.03 +- 0.02', '1.03 +- 0.03', '1.00 +- 0.02'), ('bbh2_eccentric_e0.3-0.5', None, '1.14 +- 0.03', '1.03 +- 0.02', '1.07 +- 0.02', '1.00 +- 0.01'),
+                          ('bbh4_eccentric', None, '1.09 +- 0.03', '0.99 +- 0.03', '1.07 +- 0.03', '0.97 +- 0.02'), ('bbh4_eccentric_e0.3-0.5', None, '1.16 +- 0.03', '1.02 +- 0.02', '1.09 +- 0.02', '0.97 +- 0.02'),
                           ('nsbh_mc2.4_precessing', None, '1.14 +- 0.03', None, '1.05 +- 0.03', None), ('nsbh_mc4.0_precessing', None, '1.29 +- 0.05', None, '1.10 +- 0.04', None),
                           ('nsbh_mc4.0_precessing', strong, '1.50 +- 0.11', None, None, None),
                           ('nsbh_mc2.4_eccentric', None, '1.8 +- 0.1', None, '1.50 +- 0.08', None), ('nsbh_mc2.4_eccentric', lambda e: e['e20'] > 0.1, '3.5 +- 0.4', None, None, None)]:
@@ -114,27 +131,37 @@ for n, select, *paper in [('bbh2_eccentric_precessing', None, '1.20 +- 0.04', '1
         if p:
             check(f'Table I, {n}{" (subset)" if select else ""}, {search}, {"with" if test else "without"} test', p, *ratio(n, search, select, test=test))
 
-print('--- Table II (compute per sample in us): FFTs, cut, locating, local marginalization, total, (2,2) bank')
+print('--- App. G: including the templates of the neighbouring regions')
+for n, p, own, ext in [('bbh2_eccentric_precessing', '1.20 +- 0.04', '5.6', '7.4'), ('bbh2_precessing', '1.10 +- 0.06', '10', '13'), ('bbh4_precessing', '1.16 +- 0.05', '3.1', '13'), ('bbh7_precessing', '1.04 +- 0.04', '1.4', '6.0'),
+                       ('bbh7_aligned', '1.08 +- 0.04', '1.4', '6.0'), ('bbh2_eccentric', '1.12 +- 0.04', '9.8', '13'), ('bbh2_eccentric_e0.3-0.5', '1.19 +- 0.03', None, None), ('bbh4_eccentric', '1.13 +- 0.03', '2.2', '8.8'), ('bbh4_eccentric_e0.3-0.5', '1.17 +- 0.03', None, None)]:
+    check(f'{n}: dot-search / (2,2)', p, *ratio(n, reference='b22_ext'))
+    if own:
+        c = cost.dot_search(**cost.SEARCHES[n])['total']; check(f'{n}: compute ratio, own templates', own, cost.template_bank(cost.n_bank(n)) / c); check(f'{n}: compute ratio, with neighbours', ext, cost.template_bank(cost.N_BANK_EXT[n[:4]]) / c)
+for s, p in (('b22', '0.79'), ('b22_ext', '0.86')):
+    check(f'BBH-2, precessing: 1% effectualness, {s}', p, eff('bbh2_precessing', s))
+e2 = vt.load_events(DATA / 'vt_events' / 'bbh2_two_detectors.npz'); e2.update({k: e2[k.replace('b22', 'b22_ext')] for k in ('noise_b22', 'noise_b22_seg', 'inj_b22')}); check('two detectors, p = 0.03', '1.06 +- 0.04', *two_detectors(e2)[0][0][3])
+
+print('--- Table III (compute per sample in us): FFTs, cut, locating, local marginalization, total, (2,2) bank')
 for k, p in {'nsbh_mc2.4_precessing': '2.35 2.15 0.99 0.26 5.75 84.1', 'nsbh_mc4.0_precessing': '3.76 3.44 1.59 0.27 9.07 291.6', 'nsbh_mc2.4_eccentric': '3.76 3.44 1.44 0.27 8.90 84.1',
-             'bbh2_precessing': '0.94 0.57 0.05 0.17 1.73 22.6', 'bbh4_precessing': '0.56 0 0.03 0.17 0.76 9.6', 'bbh7_precessing': '0.56 0 0.004 0.17 0.73 4.4',
-             'bbh2_eccentric': '1.41 0 0.02 0.33 1.77 22.6', 'bbh4_eccentric': '0.75 0 0.005 0.33 1.09 9.6'}.items():
+             'bbh2_precessing': '0.94 0.57 0.05 0.17 1.73 17.2', 'bbh4_precessing': '0.56 0 0.03 0.17 0.76 2.3', 'bbh7_precessing': '0.56 0 0.004 0.17 0.73 1.1', 'bbh7_aligned': '0.56 0 0.003 0.17 0.73 1.1',
+             'bbh2_eccentric': '1.41 0 0.02 0.33 1.77 17.2', 'bbh4_eccentric': '0.75 0 0.005 0.33 1.09 2.3'}.items():
     r = cost.dot_search(**cost.SEARCHES[k])
     for a, b, name in zip(p.split(), [*r.values(), cost.template_bank(cost.n_bank(k))], [*r, '(2,2) bank']):
-        check(f'Table II, {k}, {name}', a, b)
+        check(f'Table III, {k}, {name}', a, b)
 
-print('--- Table III (full search range, core-hours per day) and App. G 2')
+print('--- Table IV (full search range, core-hours per day) and App. H 2')
 with open(DATA / 'results' / 'bbh0_library.csv') as fh:
     rows = list(csv.DictReader(l for l in fh if l[0] != '#'))
 bbh0 = {k: np.array([float(r[k]) for r in rows]) for k in rows[0]}; bbh0['low'] = bbh0['low'] == 1; D = cost.CORE_HOURS_PER_DAY
-for s, nsbh, bbh in [('P', ('9.5', '16'), ('1.1', '2.6')), ('E', ('37', '69'), ('3.4', '6.3')), ('EP', ('99', '1.9e2'), ('4.0', '12'))]:
+for s, nsbh, bbh in [('P', ('9.5', '16'), ('1.1', '2.6')), ('E', ('37', '69'), ('3.4', '6.3')), ('EP', ('99', '2.5e2'), ('4.2', '12'))]:
     for name, p, r in [('NSBH', nsbh, cost.full_range_nsbh(s)), ('BBH', bbh, cost.full_range_bbh(s, bbh0))]:
         for end, a, b in zip(('optimistic', 'pessimistic'), p, r):
-            check(f'Table III, {name}, {s}, {end}', a, b * D)
+            check(f'Table IV, {name}, {s}, {end}', a, b * D)
 ranges = {(k, s): np.array(f) * D for s in ('P', 'E', 'EP') for k, f in (('NSBH', cost.full_range_nsbh(s)), ('BBH', cost.full_range_bbh(s, bbh0)))}
 for where, k, n, s, end, p in [('BBH, precessing', 'BBH', cost.N_BBH, 'P', 1, '7'), ('BBH, precessing', 'BBH', cost.N_BBH, 'P', 0, '16'), ('NSBH, precessing', 'NSBH', 1.32e6, 'P', 1, '~50'), ('NSBH, precessing', 'NSBH', 1.32e6, 'P', 0, '~80'),
                                ('BBH, eccentric and precessing', 'BBH', cost.N_BBH, 'EP', 1, '1.4'), ('BBH, eccentric', 'BBH', cost.N_BBH, 'E', 0, '5')]:
     check(f'full range, {where}: cheaper than the (2,2) search by (Sec. V)', p, cost.template_bank(n) * D / ranges[k, s][end])
-check('Table III, (2,2) bank, NSBH', '7.6e2', cost.template_bank(1.32e6) * D); check('Table III, (2,2) bank, BBH', '17.5', cost.template_bank(cost.N_BBH) * D); check('Table III, IAS-HM, BBH', '53', cost.template_bank(3 * cost.N_BBH) * D)
+check('Table IV, (2,2) bank, NSBH', '7.6e2', cost.template_bank(1.32e6) * D); check('Table IV, (2,2) bank, BBH', '17.5', cost.template_bank(cost.N_BBH) * D); check('Table IV, IAS-HM, BBH', '53', cost.template_bank(3 * cost.N_BBH) * D)
 check('BBH-0 library: points (1e5)', '2.1', bbh0['n_points'].sum() / 1e5); check('BBH-0: points per template, lowest-mass sub-bank', '9', bbh0['n_points'][bbh0['low']].sum() / cost.N_LOW)
 check('BBH-0: points per template, other sub-banks', '13', bbh0['n_points'][~bbh0['low']].sum() / cost.N_REST); check('BBH-0: lowest 1% effectualness', '0.94', bbh0['eff_1pct'].min()); check('BBH-0: highest 1% effectualness', '0.96', bbh0['eff_1pct'].max())
 
