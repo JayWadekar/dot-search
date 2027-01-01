@@ -19,29 +19,48 @@ def amplitude_phase_marginalization():
 
 
 @numba.njit(parallel=True, fastmath=True, cache=True)
-def _log_likelihood(Y, templates, log_prior, points, g, inv_step, out):
-    """L_theta(t) of Eq. (6) for the library points `points[t]`.
+def _marginalize(z_re, z_im, Q_re, Q_im, T_re, T_im, log_prior, points, g, inv_step, out):
+    """2 ln sum_theta exp(L_theta(t)), with L_theta of Eq. (6), over the library points `points[t]`.
 
-    Y (time, point, r): y_theta = conj(Q_theta) z.  templates (J, r, n_eps): conj(v)/|v|.  log_prior (J, n_eps): ln pi.
-    One product of length r gives the SNR rho at each orientation.  The sum over orientations keeps a running maximum, so
-    that the exponentials do not overflow.
+    z (time, N_SVD); Q (J, r, N_SVD); T (J, r, n_eps): conj(v)/|v|, real and imaginary parts apart.  log_prior (J, n_eps): ln pi.
+    For each point: y_theta = conj(Q_theta) z, then one product of length r gives the SNR rho at each orientation.  The loops
+    over basis vectors and over orientations are the inner ones and each does one simple step, so that the compiler
+    vectorizes them.  Subtracting the largest term keeps the exponentials from overflowing.
     """
-    n_time, n_points, r = Y.shape; n_eps = templates.shape[2]; last = len(g) - 1
+    n_time, n_points = points.shape; r, n_svd = Q_re.shape[1:]; n_eps = T_re.shape[2]; last = np.float32(len(g) - 1)
     for t in numba.prange(n_time):
+        re = np.empty(n_eps, np.float32); im = np.empty(n_eps, np.float32); i = np.empty(n_eps, np.int32)
+        L = np.empty(n_points, np.float32); a_re = z_re[t]; a_im = z_im[t]
         for a in range(n_points):
-            j = points[t, a]; top = np.float32(-1e30); total = np.float32(0.)
+            j = points[t, a]; re[:] = 0; im[:] = 0
+            for k in range(r):
+                x = np.float32(0.); y = np.float32(0.); q_re = Q_re[j, k]; q_im = Q_im[j, k]; t_re = T_re[j, k]; t_im = T_im[j, k]
+                for n in range(n_svd):
+                    x += q_re[n] * a_re[n] + q_im[n] * a_im[n]
+                    y += q_re[n] * a_im[n] - q_im[n] * a_re[n]
+                for e in range(n_eps):
+                    re[e] += x * t_re[e] - y * t_im[e]
+                    im[e] += x * t_im[e] + y * t_re[e]
             for e in range(n_eps):
-                re = np.float32(0.); im = np.float32(0.)
-                for k in range(r):
-                    y = Y[t, a, k]; b = templates[j, k, e]
-                    re += y.real * b.real - y.imag * b.imag
-                    im += y.real * b.imag + y.imag * b.real
-                v = g[min(int(np.sqrt(re * re + im * im) * inv_step), last)] + log_prior[j, e]
-                if v > top:
-                    total = total * np.exp(top - v) + np.float32(1.); top = v
-                else:
-                    total += np.exp(v - top)
-            out[t, a] = top + np.log(total)
+                i[e] = np.int32(min(np.sqrt(re[e] * re[e] + im[e] * im[e]) * inv_step, last))
+            lp = log_prior[j]; top = np.float32(-1e30); total = np.float32(0.)
+            for e in range(n_eps):
+                re[e] = g[i[e]] + lp[e]
+            for e in range(n_eps):
+                top = max(top, re[e])
+            for e in range(n_eps):
+                if re[e] > top - np.float32(18.):                   # smaller terms are below single precision
+                    total += np.exp(re[e] - top)
+            L[a] = top + np.log(total)
+        top = L.max(); total = np.float32(0.)
+        for a in range(n_points):
+            total += np.exp(L[a] - top)
+        out[t] = 2 * (top + np.log(total))
+
+
+def _split(x):
+    """Real and imaginary parts as separate contiguous arrays."""
+    return np.ascontiguousarray(x.real.astype(np.float32)), np.ascontiguousarray(x.imag.astype(np.float32))
 
 
 class DotSearch:
@@ -54,6 +73,7 @@ class DotSearch:
         v = np.einsum('ei,jir->jre', wf.kappa(wf.draw_extrinsic(n_epsilon, np.random.default_rng(seed))), W)
         norm2 = (np.abs(v) ** 2).sum(1)
         self.templates = np.ascontiguousarray((v.conj() / np.sqrt(norm2)[:, None]).astype(np.complex64))
+        self.split = _split(self.Q) + _split(self.templates)          # for _marginalize
         # prior pi ~ w_theta |v|^3: louder orientations are visible in a larger volume
         lp = 1.5 * np.log(norm2) + np.log(weights)[:, None]
         self.log_prior = (lp - logsumexp(lp)).astype(np.float32)
@@ -76,11 +96,8 @@ class DotSearch:
     def marginalize(self, Z, points):
         """2 ln sum_theta exp(L_theta) over the library points `points` (time, m)."""
         out = np.empty(len(Z), np.float32)
-        for c in np.array_split(np.arange(len(Z)), len(Z) * points.shape[1] // 200000 + 1):
-            Y = np.einsum('tk,tark->tar', Z[c], self.Q[points[c]].conj(), optimize=True)
-            L = np.empty(points[c].shape, np.float32)
-            _log_likelihood(np.ascontiguousarray(Y), self.templates, self.log_prior, points[c], self.g, self.inv_step, L)
-            out[c] = 2 * logsumexp(L, axis=1)
+        if len(Z):
+            _marginalize(*_split(Z), *self.split, self.log_prior, points, self.g, self.inv_step, out)
         return out
 
     def local(self, Z):

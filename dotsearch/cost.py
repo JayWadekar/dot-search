@@ -8,6 +8,7 @@ import numpy as np
 FFT = 9.4e-3                                 # one FFT-based filter, per sample
 ABS = 2.3e-3                                 # one absolute value
 ORIENTATION = 10e-3                          # one orientation draw at one library point: product of length r, and g
+                                             # (statistic._marginalize: about 10 ns measured on a Xeon server, products included)
 CORE_HOURS_PER_DAY = 2048 * 86400 / 1e6 / 3600     # 1 us per sample -> core-hours per day of data at 2048 samples/s
 
 
